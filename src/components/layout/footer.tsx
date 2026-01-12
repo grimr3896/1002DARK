@@ -23,7 +23,7 @@ export function Footer() {
           </div>
         </div>
         <div className="mt-8 border-t border-border pt-6 text-center text-sm text-muted-foreground">
-          <p>This platform is developed strictly for academic purposes as part of a group project.</p>
+          <p>© {new Date().getFullYear()} Global Careers Portal. All rights reserved.</p>
         </div>
       </div>
     </footer>
