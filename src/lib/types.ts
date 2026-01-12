@@ -11,9 +11,22 @@ export interface Role {
   id: string;
   name: string;
   departmentId: string;
-  description: string;
+  overview: string;
   responsibilities: string[];
-  requirements: string[];
+  requirements: {
+    education: string;
+    experience: string;
+    skills: string[];
+  };
+  specificDocuments: string[];
+  employmentDetails: {
+    contractType: string;
+    workingHours: string;
+    overtime: string;
+    accommodation: string;
+    insurance: string;
+    travelSupport: string;
+  }
 }
 
 export interface Application {

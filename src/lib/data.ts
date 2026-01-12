@@ -7,7 +7,32 @@ import {
   Cpu, 
   Warehouse, 
   Truck, 
-  BookOpen 
+  BookOpen,
+  Wrench,
+  User,
+  ConciergeBell,
+  Utensils,
+  GlassWater,
+  Building,
+  Plug,
+  Waves,
+  ShipWheel,
+  Anchor,
+  HeartPulse,
+  Syringe,
+  Ambulance,
+  Laptop,
+  Network,
+  Video,
+  Boxes,
+  Trash2,
+  Package,
+  Sprout,
+  Train,
+  PersonStanding,
+  GraduationCap,
+  Clipboard,
+  School
 } from 'lucide-react';
 
 export const departments: Department[] = [
@@ -23,64 +48,101 @@ export const departments: Department[] = [
 
 export const roles: Role[] = [
   // Hospitality & Tourism
-  { id: 'hotel-receptionist', name: 'Hotel Receptionist', departmentId: 'hospitality',
-    description: "As a Hotel Receptionist, you will be the first point of contact for our guests. You'll provide a warm welcome, handle check-ins and check-outs, and answer inquiries about hotel services.",
-    responsibilities: ["Greet and welcome guests upon arrival.", "Manage online and phone reservations.", "Provide information about our hotel, available rooms, rates and amenities.", "Respond to clients’ complaints in a timely and professional manner."],
-    requirements: ["Proven experience as a Hotel Front Desk Agent, Receptionist or similar role.", "Experience with hotel reservations software.", "Understanding of how travel planning websites operate, like Booking and TripAdvisor.", "Excellent communication and organizational skills."]
+  { 
+    id: 'hotel-receptionist', name: 'Hotel Receptionist', departmentId: 'hospitality',
+    overview: "Front-desk operations, guest handling, reservations. Be the face of our establishment, ensuring a seamless and welcoming experience for every guest from arrival to departure.",
+    responsibilities: [
+      "Manage guest check-ins and check-outs efficiently.",
+      "Handle online, phone, and in-person reservations.",
+      "Provide exceptional customer support, answering inquiries and resolving issues.",
+      "Coordinate with other hotel departments to fulfill guest requests."
+    ],
+    requirements: {
+      education: "High School Diploma or equivalent; hospitality certification is a plus.",
+      experience: "Previous experience in a customer service or front desk role preferred.",
+      skills: ["Excellent communication and interpersonal skills", "Proficiency in hotel management software", "Strong organizational and multitasking abilities"]
+    },
+    specificDocuments: ["Hospitality certificate (if available)"],
+    employmentDetails: { contractType: "Full-time", workingHours: "40 hours/week", overtime: "Available", accommodation: "Provided", insurance: "Covered", travelSupport: "Provided" }
   },
-  { id: 'chef-cook', name: 'Chef / Cook', departmentId: 'hospitality',
-    description: "We are looking for a skilled Chef to prepare delicious meals according to menu. You will be responsible for creating new dishes, ensuring food quality and freshness, and monitoring ordering and stocking.",
-    responsibilities: ["Set up the kitchen with cooking utensils and equipment, like knives, pans and kitchen scales.", "Study each recipe and gather all necessary ingredients.", "Cook food in a timely manner.", "Ensure appealing plate presentation."],
-    requirements: ["Proven experience as a Chef or Cook.", "Hands-on experience with various kitchen equipment.", "Advanced knowledge of culinary, baking and pastry techniques.", "Ability to remain calm and undertake various tasks."]
+  { 
+    id: 'chef-cook', name: 'Chef / Cook', departmentId: 'hospitality',
+    overview: "Prepare high-quality dishes in a fast-paced kitchen environment, contributing to a memorable dining experience through culinary excellence.",
+    responsibilities: ["Prepare and cook menu items to standard.", "Ensure kitchen hygiene and food safety.", "Execute menu planning and dish creation.", "Manage kitchen inventory and supplies."],
+    requirements: {
+      education: "Culinary school diploma or equivalent.",
+      experience: "1+ years of experience as a Chef or Cook.",
+      skills: ["Knowledge of cooking techniques", "Ability to work under pressure", "Creativity and passion for food"]
+    },
+    specificDocuments: ["Culinary certificate", "Food safety certificate"],
+    employmentDetails: { contractType: "Full-time", workingHours: "40-48 hours/week", overtime: "Available", accommodation: "Provided", insurance: "Covered", travelSupport: "Provided" }
   },
   // Construction
-  { id: 'construction-worker', name: 'Construction Worker', departmentId: 'construction',
-    description: "Join our construction team to work on various building projects. You will be responsible for operating and maintaining various machines, setting up and taking down scaffolds, and following instructions from supervisors.",
-    responsibilities: ["Assisting with various plumbing and electrical duties.", "Moving, securing, installing, building, loading, or unloading materials.", "Effectively using heavy and light equipment, depending on the jobsite/assignment.", "Moving items from place to place, according to direction from the site supervisor."],
-    requirements: ["Experience in a construction setting.", "Willingness to undertake training if necessary.", "Be mild-tempered and a team player.", "Be healthy and strong."]
+  { 
+    id: 'construction-worker', name: 'Construction Worker', departmentId: 'construction',
+    overview: "Perform physical tasks on construction sites, supporting skilled trades and contributing to the building of structures and infrastructure.",
+    responsibilities: ["Assist with site preparation and cleanup.", "Perform manual labor tasks such as digging, lifting, and moving materials.", "Operate basic hand and power tools.", "Follow safety guidelines and protocols at all times."],
+    requirements: {
+      education: "High school diploma or equivalent.",
+      experience: "No experience required, but previous construction work is an asset.",
+      skills: ["Physically fit and able to perform strenuous tasks", "Good teamwork and communication skills", "Willingness to learn and follow instructions"]
+    },
+    specificDocuments: ["Safety training certificate (optional)"],
+    employmentDetails: { contractType: "Project-based", workingHours: "48 hours/week", overtime: "Often available", accommodation: "Provided on-site", insurance: "Covered", travelSupport: "Arranged" }
   },
-  { id: 'electrician', name: 'Electrician', departmentId: 'construction',
-    description: "We are hiring an experienced Electrician to install and maintain electrical systems. You will be responsible for installing new electrical components, repairing electrical problems, and ensuring safety standards are met.",
-    responsibilities: ["Execute plans of electrical wiring for well-functioning lighting, intercom and other electrical systems.", "Install electrical apparatus, fixtures and equipment for alarm and other systems.", "Install safety and distribution components (e.g. switches, resistors, circuit-breaker panels etc.).", "Connect wiring in electrical circuits and networks ensuring compatibility of components."],
-    requirements: ["Proven experience as an electrician.", "Experience in industrial and/or commercial electrical systems.", "Demonstrable ability to use electrical and hand tools (e.g. wire strippers, voltmeter etc.) and electrical drawings and blueprints.", "Thorough knowledge of safety procedures and legal regulations and guidelines."]
+  { 
+    id: 'electrician', name: 'Electrician', departmentId: 'construction',
+    overview: "Install, maintain, and repair electrical systems in residential, commercial, and industrial buildings, ensuring safety and functionality.",
+    responsibilities: ["Install wiring, fixtures, and electrical apparatus.", "Troubleshoot and repair electrical issues.", "Read blueprints and technical diagrams.", "Adhere to safety codes and regulations."],
+    requirements: {
+      education: "Trade school certification or apprenticeship.",
+      experience: "Proven experience as an electrician.",
+      skills: ["In-depth knowledge of electrical systems", "Ability to use electrical tools and equipment", "Strong problem-solving skills"]
+    },
+    specificDocuments: ["Electrical license", "Trade certificate"],
+    employmentDetails: { contractType: "Full-time", workingHours: "40-48 hours/week", overtime: "Available", accommodation: "Provided", insurance: "Covered", travelSupport: "Provided" }
   },
   // Maritime
-  { id: 'deckhand', name: 'Deckhand', departmentId: 'maritime',
-    description: "As a Deckhand, you will be responsible for the maintenance and operation of the deck area. Your duties will include handling lines, mooring, and assisting with loading and unloading of cargo.",
-    responsibilities: ["Handling mooring lines.", "Assisting with the loading and unloading of cargo.", "Performing routine maintenance and cleaning of the deck.", "Participating in safety drills and emergency procedures."],
-    requirements: ["Previous experience as a Deckhand or in a similar role is preferred.", "Basic safety and first aid training.", "Physical fitness and ability to work in various weather conditions.", "Good teamwork and communication skills."]
+  { 
+    id: 'deckhand', name: 'Deckhand', departmentId: 'maritime',
+    overview: "Perform general duties on the deck of a ship, including maintenance, cleaning, and assisting with mooring and cargo operations.",
+    responsibilities: ["Maintain the cleanliness and order of the ship's deck.", "Handle mooring lines during docking and undocking.", "Assist with loading and unloading of cargo.", "Participate in safety drills and emergency procedures."],
+    requirements: {
+      education: "Basic maritime training.",
+      experience: "Entry-level position, but experience is a plus.",
+      skills: ["Physically fit and comfortable working at sea", "Teamwork and communication skills", "Basic knowledge of ship operations"]
+    },
+    specificDocuments: ["Seafarer’s book", "Basic safety training certificate"],
+    employmentDetails: { contractType: "Contract-based (per voyage)", workingHours: "Variable shifts", overtime: "As required", accommodation: "On-board", insurance: "Covered", travelSupport: "To/from port" }
   },
   // Healthcare
-  { id: 'nurse', name: 'Nurse', departmentId: 'healthcare',
-    description: "We are seeking a compassionate and skilled Nurse to provide outstanding patient care. You'll be responsible for monitoring patient conditions, administering medications, and educating patients and their families.",
-    responsibilities: ["Monitor patient’s condition and assess their needs to provide the best possible care.", "Observe and interpret patient’s symptoms and communicate them to physicians.", "Collaborate with physicians and nurses to devise individualized care plans for patients.", "Perform routine procedures (blood pressure measurements, administering injections etc.) and fill in patients’ charts."],
-    requirements: ["Proven experience as a registered nurse.", "Excellent knowledge of nursing care methods and procedures.", "In-depth knowledge of health and safety guidelines and procedures.", "A team player with excellent communication and interpersonal skills."]
+  { 
+    id: 'nurse', name: 'Nurse', departmentId: 'healthcare',
+    overview: "Provide direct patient care in hospitals, clinics, or other healthcare settings. Monitor patient health, administer medication, and offer compassionate support.",
+    responsibilities: ["Assess and monitor patient conditions.", "Administer medications and treatments.", "Maintain accurate medical records.", "Collaborate with doctors and other healthcare professionals."],
+    requirements: {
+      education: "Diploma or Degree in Nursing.",
+      experience: "Registered Nurse with clinical experience.",
+      skills: ["Strong clinical skills", "Compassion and empathy", "Excellent communication", "Ability to work in a high-pressure environment"]
+    },
+    specificDocuments: ["Nursing license", "Academic certificates"],
+    employmentDetails: { contractType: "Full-time", workingHours: "40 hours/week (shift-based)", overtime: "Available", accommodation: "Allowance provided", insurance: "Comprehensive", travelSupport: "Relocation package" }
   },
   // IT
-  { id: 'software-developer', name: 'Software Developer', departmentId: 'it',
-    description: "We are looking for a passionate Software Developer to design, develop, and install software solutions. The successful candidate will be able to build high-quality, innovative, and fully performing software in compliance with coding standards and technical design.",
-    responsibilities: ["Execute full lifecycle software development.", "Write well-designed, testable, efficient code.", "Produce specifications and determine operational feasibility.", "Integrate software components into a fully functional software system."],
-    requirements: ["Proven work experience as a Software Engineer or Software Developer.", "Ability to develop software in C, C++, C#, Java or other selected languages.", "Excellent knowledge of relational databases, SQL and ORM technologies.", "Experience in developing web applications using at least one popular web framework."]
-  },
-  // General Labor
-  { id: 'warehouse-assistant', name: 'Warehouse Assistant', departmentId: 'general-labor',
-    description: "As a Warehouse Assistant, you will be responsible for ensuring the efficient management and control of the warehouse's inventory. Your duties will include receiving and storing materials, picking and packing orders, and performing inventory counts.",
-    responsibilities: ["Receive and process warehouse stock products (pick, unload, label, store).", "Perform inventory controls and keep quality standards high for audits.", "Keep a clean and safe working environment and optimise space utilisation.", "Report any discrepancies."],
-    requirements: ["Proven working experience as a warehouse worker.", "Proficiency in inventory software, databases and systems.", "Familiarity with modern warehousing practices and methods.", "Good organisational and time management skills."]
-  },
-  // Transportation
-  { id: 'truck-driver', name: 'Truck Driver', departmentId: 'transportation',
-    description: "We are looking for a reliable Truck Driver who will be responsible for the safe and timely delivery of goods and other articles of trade to our customers. You will be tasked with driving and maintaining the truck that will be assigned to you, as well as working closely with our team of dispatchers.",
-    responsibilities: ["Drive long distances to deliver goods to customers.", "Load and unload cargo.", "Record cargo deliveries.", "Refuel and clean vehicle."],
-    requirements: ["Proven work experience as a truck driver.", "Hands on experience with electronic equipment and software (GPS, AVL units, CB etc).", "Ability to drive long hours and travel regularly.", "Extensive knowledge of applicable truck driving rules and regulations."]
-  },
-  // Education
-  { id: 'esl-teacher', name: 'ESL Teacher', departmentId: 'education',
-    description: "We are seeking an enthusiastic ESL Teacher to join our team. You will be responsible for planning and delivering lessons to teach English to students of different ages and levels.",
-    responsibilities: ["Plan, prepare and deliver lessons to a range of classes and age groups.", "Prepare and set tests, examination papers, and exercises.", "Mark and provide appropriate feedback on oral and written work.", "Organize and get involved in social and cultural activities such as sports competitions, school parties, dinners and excursions."],
-    requirements: ["A bachelor's degree.", "A TEFL/TESOL/CELTA certificate.", "Excellent communication and interpersonal skills.", "Patient, enthusiastic and responsible."]
+  { 
+    id: 'software-developer', name: 'Software Developer', departmentId: 'it',
+    overview: "Design, develop, and maintain software applications to meet business needs. Work in a collaborative team to create high-quality, scalable code.",
+    responsibilities: ["Design and implement software solutions.", "Write clean, testable, and efficient code.", "Debug and resolve software defects.", "Participate in code reviews and team meetings."],
+    requirements: {
+      education: "Diploma or Degree in Computer Science or a related field.",
+      experience: "1-3 years of software development experience.",
+      skills: ["Proficiency in languages like Java, Python, or JavaScript", "Knowledge of databases and version control (Git)", "Strong problem-solving abilities"]
+    },
+    specificDocuments: ["Academic certificates", "Portfolio (optional but recommended)"],
+    employmentDetails: { contractType: "Full-time", workingHours: "40 hours/week", overtime: "Available", accommodation: "Relocation assistance", insurance: "Covered", travelSupport: "Provided" }
   },
 ];
+
 
 export const applications: Application[] = [
     {

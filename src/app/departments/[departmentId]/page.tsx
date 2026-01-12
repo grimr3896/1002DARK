@@ -54,9 +54,9 @@ export default function DepartmentPage({ params }: DepartmentPageProps) {
                     {role.name}
                   </AccordionTrigger>
                   <AccordionContent className="pt-2">
-                    <p className="text-muted-foreground mb-4">{role.description}</p>
+                    <p className="text-muted-foreground mb-4">{role.overview}</p>
                     <Button asChild>
-                      <Link href={`/apply/${role.id}`}>View Details & Apply</Link>
+                      <Link href={`/roles/${role.id}`}>View Details & Apply</Link>
                     </Button>
                   </AccordionContent>
                 </AccordionItem>
