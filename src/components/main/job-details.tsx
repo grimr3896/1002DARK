@@ -16,10 +16,10 @@ export function JobDetails({ role }: JobDetailsProps) {
         </div>
         <Card>
           <CardHeader>
-            <CardTitle className="font-headline text-2xl">Job Description</CardTitle>
+            <CardTitle className="font-headline text-2xl">Role Overview</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-muted-foreground">{role.description}</p>
+            <p className="text-muted-foreground">{role.overview}</p>
           </CardContent>
         </Card>
 
@@ -41,17 +41,28 @@ export function JobDetails({ role }: JobDetailsProps) {
             </Card>
             <Card>
                 <CardHeader>
-                    <CardTitle className="font-headline text-2xl">Requirements</CardTitle>
+                    <CardTitle className="font-headline text-2xl">Qualifications</CardTitle>
                 </CardHeader>
-                <CardContent>
-                    <ul className="space-y-3">
-                    {role.requirements.map((item, index) => (
-                        <li key={index} className="flex items-start">
-                            <CheckCircle className="h-5 w-5 text-green-500 mr-3 mt-1 shrink-0" />
-                            <span className="text-muted-foreground">{item}</span>
-                        </li>
-                    ))}
-                    </ul>
+                <CardContent className="space-y-4">
+                    <div>
+                        <h3 className="font-semibold mb-2">Education</h3>
+                        <p className="text-muted-foreground">{role.requirements.education}</p>
+                    </div>
+                     <div>
+                        <h3 className="font-semibold mb-2">Experience</h3>
+                        <p className="text-muted-foreground">{role.requirements.experience}</p>
+                    </div>
+                     <div>
+                        <h3 className="font-semibold mb-2">Skills</h3>
+                        <ul className="space-y-2">
+                        {role.requirements.skills.map((skill, index) => (
+                             <li key={index} className="flex items-start">
+                                <CheckCircle className="h-5 w-5 text-green-500 mr-3 mt-1 shrink-0" />
+                                <span className="text-muted-foreground">{skill}</span>
+                            </li>
+                        ))}
+                        </ul>
+                    </div>
                 </CardContent>
             </Card>
         </div>
