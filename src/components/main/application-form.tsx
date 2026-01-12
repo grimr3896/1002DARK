@@ -27,7 +27,6 @@ import { useToast } from '@/hooks/use-toast';
 interface ApplicationFormProps {
   role: Role;
   departmentName: string;
-  tailoredDocs: string[];
 }
 
 const formSchema = z.object({
@@ -37,17 +36,18 @@ const formSchema = z.object({
   nationality: z.string().min(2, { message: 'Nationality is required.' }),
   phone: z.string().min(5, { message: 'A valid phone number is required.' }),
   email: z.string().email({ message: 'Please enter a valid email address.' }),
-  address: z.string().min(10, { message: 'Address is required.' }),
-  educationLevel: z.string().min(3, { message: 'Education level is required.' }),
+  address: z.string().min(10, { message: 'Full address is required.' }),
+  educationLevel: z.string().min(3, { message: 'Highest level of education is required.' }),
   yearsOfExperience: z.coerce.number().min(0, { message: 'Years of experience cannot be negative.' }),
 });
 
-export function ApplicationForm({ role, departmentName, tailoredDocs }: ApplicationFormProps) {
+const compulsoryDocs = ["National ID", "Passport", "CV", "Passport Photo"];
+
+export function ApplicationForm({ role, departmentName }: ApplicationFormProps) {
   const [documents, setDocuments] = useState<DocumentFile[]>([]);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const router = useRouter();
   const { toast } = useToast();
-
-  const [state, formAction] = useActionState(submitApplication, { message: '', success: false });
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -62,49 +62,51 @@ export function ApplicationForm({ role, departmentName, tailoredDocs }: Applicat
     },
   });
 
-  const { isSubmitting } = form.formState;
+  const handleSubmit = async (values: z.infer<typeof formSchema>) => {
+    setIsSubmitting(true);
+    
+    const missingDocs = compulsoryDocs.filter(
+      docName => !documents.some(doc => doc.name === docName && doc.file)
+    );
 
-  useEffect(() => {
-    if (state.success) {
+    if (missingDocs.length > 0) {
       toast({
-        title: "Application Submitted!",
-        description: "We have received your application and will be in touch soon.",
-      });
-      // In a real app, this data would come from the successful server action response.
-      // For this demo, we construct it on the client and save to localStorage.
-      const submittedData = form.getValues();
-      const newApplication = {
-        id: `app-${Date.now()}`,
-        roleId: role.id,
-        departmentId: role.departmentId,
-        roleName: role.name,
-        departmentName: departmentName,
-        fullName: submittedData.fullName,
-        dateOfBirth: format(submittedData.dateOfBirth, 'yyyy-MM-dd'),
-        gender: submittedData.gender,
-        nationality: submittedData.nationality,
-        phone: submittedData.phone,
-        email: submittedData.email,
-        address: submittedData.address,
-        educationLevel: submittedData.educationLevel,
-        yearsOfExperience: submittedData.yearsOfExperience,
-        documents: documents.map(d => ({ name: d.name, url: '#' })), // Don't store file content
-        submittedAt: new Date().toISOString(),
-        status: 'Pending',
-      };
-      const existingApps = JSON.parse(localStorage.getItem('applications') || '[]');
-      localStorage.setItem('applications', JSON.stringify([newApplication, ...existingApps]));
-
-      router.push('/apply/success');
-    } else if (state.message && !state.success) {
-      toast({
-        title: "Submission Failed",
-        description: state.message,
+        title: "Missing Documents",
+        description: `Please upload all required documents: ${missingDocs.join(', ')}`,
         variant: "destructive",
       });
+      setIsSubmitting(false);
+      return;
     }
-  }, [state, router, toast, form, documents, role, departmentName]);
 
+    // In a real app, this data would be sent to a server action.
+    // For this demo, we simulate success and save to localStorage.
+    await new Promise(resolve => setTimeout(resolve, 1000));
+
+    const newApplication = {
+      id: `app-${Date.now()}`,
+      roleId: role.id,
+      departmentId: role.departmentId,
+      roleName: role.name,
+      departmentName: departmentName,
+      ...values,
+      dateOfBirth: format(values.dateOfBirth, 'yyyy-MM-dd'),
+      documents: documents.map(d => ({ name: d.name, url: '#' })), // Don't store file content
+      submittedAt: new Date().toISOString(),
+      status: 'Pending',
+    };
+    
+    const existingApps = JSON.parse(localStorage.getItem('applications') || '[]');
+    localStorage.setItem('applications', JSON.stringify([newApplication, ...existingApps]));
+    
+    toast({
+      title: "Application Submitted!",
+      description: "We have received your application and will be in touch soon.",
+    });
+
+    router.push('/apply/success');
+  };
+  
   function handleFileChange(docName: string, file: File | null) {
     setDocuments(prev => {
       const existing = prev.find(d => d.name === docName);
@@ -131,7 +133,7 @@ export function ApplicationForm({ role, departmentName, tailoredDocs }: Applicat
                 </CardHeader>
                 <CardContent>
                 <Form {...form}>
-                    <form action={formAction} className="space-y-8">
+                    <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-8">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <FormField control={form.control} name="fullName" render={({ field }) => (
                                 <FormItem>
@@ -210,7 +212,7 @@ export function ApplicationForm({ role, departmentName, tailoredDocs }: Applicat
                             )}/>
                              <FormField control={form.control} name="yearsOfExperience" render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>Years of Professional Experience *</FormLabel>
+                                    <FormLabel>Years of Professional Experience</FormLabel>
                                     <FormControl><Input type="number" min="0" {...field} /></FormControl>
                                     <FormMessage />
                                 </FormItem>
@@ -219,10 +221,11 @@ export function ApplicationForm({ role, departmentName, tailoredDocs }: Applicat
                         
                         <div className="space-y-4">
                             <Label className="text-lg font-semibold">Required Documents</Label>
+                            <p className="text-sm text-muted-foreground">All documents listed below are compulsory for your application to be considered.</p>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                {tailoredDocs.map(docName => (
+                                {compulsoryDocs.map(docName => (
                                     <FormItem key={docName}>
-                                        <FormLabel>{docName}</FormLabel>
+                                        <FormLabel>{docName} *</FormLabel>
                                         <FormControl>
                                             <FileUpload docName={docName} onFileChange={handleFileChange} />
                                         </FormControl>
