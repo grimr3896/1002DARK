@@ -1,0 +1,172 @@
+'use client';
+
+import { useState, useEffect, useMemo } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuCheckboxItem,
+} from '@/components/ui/dropdown-menu';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { getApplications, getDepartments } from '@/lib/data';
+import type { Application } from '@/lib/types';
+import { format } from 'date-fns';
+
+type Status = "Pending" | "Approved" | "Rejected";
+
+export function ApplicationsTable() {
+  const [allApplications, setAllApplications] = useState<Application[]>([]);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState<Record<Status, boolean>>({
+    Pending: true,
+    Approved: true,
+    Rejected: true,
+  });
+  const [departmentFilter, setDepartmentFilter] = useState<Record<string, boolean>>({});
+  
+  const router = useRouter();
+  const departments = getDepartments();
+
+  useEffect(() => {
+    // Initialize department filter with all departments selected
+    const initialDeptFilter: Record<string, boolean> = {};
+    departments.forEach(dept => {
+      initialDeptFilter[dept.id] = true;
+    });
+    setDepartmentFilter(initialDeptFilter);
+    // Load applications from localStorage on client side
+    setAllApplications(getApplications());
+  }, []);
+
+  const filteredApplications = useMemo(() => {
+    const activeStatuses = Object.entries(statusFilter)
+      .filter(([, checked]) => checked)
+      .map(([status]) => status);
+      
+    const activeDepartments = Object.entries(departmentFilter)
+      .filter(([, checked]) => checked)
+      .map(([deptId]) => deptId);
+
+    return allApplications.filter(app => {
+      const searchMatch = app.fullName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                          app.roleName.toLowerCase().includes(searchTerm.toLowerCase());
+      const statusMatch = activeStatuses.includes(app.status);
+      const departmentMatch = activeDepartments.includes(app.departmentId);
+
+      return searchMatch && statusMatch && departmentMatch;
+    });
+  }, [allApplications, searchTerm, statusFilter, departmentFilter]);
+
+  const handleStatusChange = (status: Status, checked: boolean) => {
+    setStatusFilter(prev => ({ ...prev, [status]: checked }));
+  };
+  
+  const handleDepartmentChange = (deptId: string, checked: boolean) => {
+    setDepartmentFilter(prev => ({ ...prev, [deptId]: checked }));
+  };
+
+  return (
+    <div>
+      <div className="flex items-center gap-4 mb-4">
+        <Input
+          placeholder="Filter by name or role..."
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+          className="max-w-sm"
+        />
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline">Filter by Status</Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent>
+            <DropdownMenuLabel>Status</DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            {(Object.keys(statusFilter) as Status[]).map(status => (
+              <DropdownMenuCheckboxItem
+                key={status}
+                checked={statusFilter[status]}
+                onCheckedChange={(checked) => handleStatusChange(status, Boolean(checked))}
+              >
+                {status}
+              </DropdownMenuCheckboxItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline">Filter by Department</Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent>
+            <DropdownMenuLabel>Department</DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            {departments.map(dept => (
+              <DropdownMenuCheckboxItem
+                key={dept.id}
+                checked={departmentFilter[dept.id] || false}
+                onCheckedChange={(checked) => handleDepartmentChange(dept.id, Boolean(checked))}
+              >
+                {dept.name}
+              </DropdownMenuCheckboxItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+      <div className="rounded-md border">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Applicant</TableHead>
+              <TableHead>Role</TableHead>
+              <TableHead>Department</TableHead>
+              <TableHead>Submitted On</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead><span className="sr-only">Actions</span></TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {filteredApplications.length > 0 ? (
+              filteredApplications.map((app) => (
+                <TableRow key={app.id} className="cursor-pointer" onClick={() => router.push(`/admin/dashboard/application/${app.id}`)}>
+                  <TableCell className="font-medium">{app.fullName}</TableCell>
+                  <TableCell>{app.roleName}</TableCell>
+                  <TableCell>{app.departmentName}</TableCell>
+                  <TableCell>{format(new Date(app.submittedAt), 'PP')}</TableCell>
+                  <TableCell>
+                    <Badge variant={app.status === 'Approved' ? 'default' : app.status === 'Rejected' ? 'destructive' : 'secondary'}>
+                      {app.status}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <Button variant="ghost" asChild>
+                      <Link href={`/admin/dashboard/application/${app.id}`}>View</Link>
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))
+            ) : (
+              <TableRow>
+                <TableCell colSpan={6} className="h-24 text-center">
+                  No applications found.
+                </TableCell>
+              </TableRow>
+            )}
+          </TableBody>
+        </Table>
+      </div>
+    </div>
+  );
+}

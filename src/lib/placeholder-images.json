@@ -1,3 +1,28 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero",
+      "description": "Diverse group of professionals looking at a computer screen.",
+      "imageUrl": "https://images.unsplash.com/photo-1517048676732-d65bc937f952?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHx0ZWFtJTIwbWVldGluZ3xlbnwwfHx8fDE3NjgxNjU4OTV8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "team meeting"
+    },
+    {
+      "id": "how-it-works-1",
+      "description": "Person browsing jobs on a laptop.",
+      "imageUrl": "https://images.unsplash.com/photo-1490127252417-7c393f993ee4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxqb2IlMjBzZWFyY2h8ZW58MHx8fHwxNzY4MjU1OTc4fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "job search"
+    },
+    {
+      "id": "how-it-works-2",
+      "description": "Person filling out an online application form.",
+      "imageUrl": "https://images.unsplash.com/photo-1677165472633-2a1586b151d4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxvbmxpbmUlMjBmb3JtfGVufDB8fHx8MTc2ODI1NTk3N3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "online form"
+    },
+    {
+      "id": "how-it-works-3",
+      "description": "HR manager reviewing a resume.",
+      "imageUrl": "https://images.unsplash.com/photo-1758518730250-9fde74eb4757?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxyZWNydWl0bWVudCUyMHJldmlld3xlbnwwfHx8fDE3NjgyNTU5Nzd8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "recruitment review"
+    }
+  ]
 }

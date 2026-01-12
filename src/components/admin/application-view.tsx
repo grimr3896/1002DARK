@@ -1,0 +1,149 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+import { notFound } from 'next/navigation';
+import { getApplicationById } from '@/lib/data';
+import type { Application } from '@/lib/types';
+import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
+import { Separator } from '@/components/ui/separator';
+import { Download, File as FileIcon, User, Briefcase, Mail, Phone, Globe, Calendar, GraduationCap, Clock } from 'lucide-react';
+import { format } from 'date-fns';
+
+type Status = "Pending" | "Approved" | "Rejected";
+
+export function ApplicationView({ applicationId }: { applicationId: string }) {
+  const [application, setApplication] = useState<Application | null>(null);
+  const [status, setStatus] = useState<Status>('Pending');
+  const [notes, setNotes] = useState('');
+
+  useEffect(() => {
+    const appData = getApplicationById(applicationId);
+    if (appData) {
+      setApplication(appData);
+      setStatus(appData.status);
+      setNotes(appData.adminNotes || '');
+    } else {
+      notFound();
+    }
+  }, [applicationId]);
+  
+  if (!application) {
+    return <div>Loading...</div>; // Or a skeleton loader
+  }
+
+  const handleStatusUpdate = () => {
+    // In a real app, this would be a server action.
+    // For this demo, we update localStorage.
+    const allApps = JSON.parse(localStorage.getItem('applications') || '[]');
+    const updatedApps = allApps.map((app: Application) => 
+      app.id === applicationId ? { ...app, status, adminNotes: notes } : app
+    );
+    localStorage.setItem('applications', JSON.stringify(updatedApps));
+    setApplication(prev => prev ? { ...prev, status, adminNotes: notes } : null);
+    alert('Application updated!');
+  };
+
+  const statusVariant = application.status === 'Approved' ? 'default' : application.status === 'Rejected' ? 'destructive' : 'secondary';
+
+  return (
+    <div className="grid md:grid-cols-3 gap-8">
+      <div className="md:col-span-2 space-y-8">
+        <Card>
+          <CardHeader>
+            <CardTitle className="font-headline text-2xl flex items-center justify-between">
+              <span>{application.fullName}</span>
+              <Badge variant={statusVariant}>{application.status}</Badge>
+            </CardTitle>
+            <CardDescription>
+                Applied for {application.roleName} in {application.departmentName} on {format(new Date(application.submittedAt), 'PPP')}
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="grid sm:grid-cols-2 gap-6">
+            <InfoItem icon={User} label="Gender" value={application.gender} />
+            <InfoItem icon={Calendar} label="Date of Birth" value={format(new Date(application.dateOfBirth), 'PPP')} />
+            <InfoItem icon={Globe} label="Nationality" value={application.nationality} />
+            <InfoItem icon={Phone} label="Phone" value={application.phone} />
+            <InfoItem icon={Mail} label="Email" value={application.email} />
+            <InfoItem icon={GraduationCap} label="Education" value={application.educationLevel} />
+            <InfoItem icon={Clock} label="Experience" value={`${application.yearsOfExperience} years`} />
+             <div className="sm:col-span-2">
+                <InfoItem icon={Briefcase} label="Address" value={application.address} />
+            </div>
+          </CardContent>
+        </Card>
+        
+        <Card>
+          <CardHeader>
+            <CardTitle className="font-headline text-2xl">Uploaded Documents</CardTitle>
+          </CardHeader>
+          <CardContent className="grid sm:grid-cols-2 gap-4">
+            {application.documents.map(doc => (
+              <div key={doc.name} className="flex items-center justify-between p-3 border rounded-md bg-secondary/50">
+                <div className="flex items-center gap-3">
+                  <FileIcon className="w-5 h-5 text-muted-foreground" />
+                  <span className="font-medium">{doc.name}</span>
+                </div>
+                <Button variant="ghost" size="icon" asChild>
+                  <a href={doc.url} download><Download className="w-5 h-5" /></a>
+                </Button>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="md:col-span-1">
+        <Card className="sticky top-24">
+          <CardHeader>
+            <CardTitle className="font-headline text-2xl">Admin Actions</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <div>
+              <Label htmlFor="status">Update Status</Label>
+              <Select value={status} onValueChange={(value: Status) => setStatus(value)}>
+                <SelectTrigger id="status">
+                  <SelectValue placeholder="Set status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Pending">Pending</SelectItem>
+                  <SelectItem value="Approved">Approved</SelectItem>
+                  <SelectItem value="Rejected">Rejected</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="notes">Admin Notes</Label>
+              <Textarea 
+                id="notes" 
+                placeholder="Add internal comments..." 
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                rows={5}
+              />
+            </div>
+            <Separator />
+            <Button className="w-full" onClick={handleStatusUpdate}>Save Changes</Button>
+            <Button variant="outline" className="w-full">Download All as ZIP</Button>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+function InfoItem({ icon: Icon, label, value }: { icon: React.ElementType, label: string, value: string | number }) {
+  return (
+    <div className="flex items-start gap-3">
+      <Icon className="w-5 h-5 text-muted-foreground mt-1" />
+      <div>
+        <p className="text-sm text-muted-foreground">{label}</p>
+        <p className="font-medium">{value}</p>
+      </div>
+    </div>
+  );
+}
