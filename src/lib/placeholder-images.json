@@ -23,6 +23,54 @@
       "description": "HR manager reviewing a resume.",
       "imageUrl": "https://images.unsplash.com/photo-1758518730250-9fde74eb4757?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxyZWNydWl0bWVudCUyMHJldmlld3xlbnwwfHx8fDE3NjgyNTU5Nzd8MA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "recruitment review"
+    },
+    {
+      "id": "dept-hospitality",
+      "description": "A modern hotel lobby with comfortable seating.",
+      "imageUrl": "https://images.unsplash.com/photo-1625244724120-1fd1d34d00f6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxob3RlbCUyMGxvYmJ5fGVufDB8fHx8MTc2ODIwOTgyN3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "hotel lobby"
+    },
+    {
+      "id": "dept-construction",
+      "description": "A construction site with a crane and building frame.",
+      "imageUrl": "https://images.unsplash.com/photo-1567954970774-58d6aa6c50dc?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxjb25zdHJ1Y3Rpb24lMjBzaXRlfGVufDB8fHx8MTc2ODIyMjMzOXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "construction site"
+    },
+    {
+      "id": "dept-maritime",
+      "description": "A large cargo ship on the ocean.",
+      "imageUrl": "https://images.unsplash.com/photo-1568347877321-f8935c7dc5a3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8Y2FyZ28lMjBzaGlwfGVufDB8fHx8MTc2ODI1OTE2Nnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "cargo ship"
+    },
+    {
+      "id": "dept-healthcare",
+      "description": "A doctor and nurse looking at a tablet in a hospital hallway.",
+      "imageUrl": "https://images.unsplash.com/photo-1712782390367-6d9a2843d893?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxkb2N0b3IlMjBudXJzZXxlbnwwfHx8fDE3NjgyNTkxNjd8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "doctor nurse"
+    },
+    {
+      "id": "dept-it",
+      "description": "A server room with racks of equipment and glowing lights.",
+      "imageUrl": "https://images.unsplash.com/photo-1506399558188-acca6f8cbf41?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxzZXJ2ZXIlMjByb29tfGVufDB8fHx8MTc2ODE4NTcwM3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "server room"
+    },
+    {
+      "id": "dept-general-labor",
+      "description": "A worker in a large warehouse moving boxes.",
+      "imageUrl": "https://images.unsplash.com/photo-1553413077-190dd305871c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHx3YXJlaG91c2UlMjB3b3JrZXJ8ZW58MHx8fHwxNzY4MjU5MTY2fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "warehouse worker"
+    },
+    {
+      "id": "dept-transportation",
+      "description": "A truck driving on a highway at sunset.",
+      "imageUrl": "https://images.unsplash.com/photo-1561471828-938a187af73c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHx0cnVjayUyMGhpZ2h3YXl8ZW58MHx8fHwxNzY4MTc4MDM2fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "truck highway"
+    },
+    {
+      "id": "dept-education",
+      "description": "A classroom with students and a teacher.",
+      "imageUrl": "https://images.unsplash.com/photo-1509062522246-3755977927d7?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxjbGFzc3Jvb20lMjBzdHVkZW50c3xlbnwwfHx8fDE3NjgyNTkxNjd8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "classroom students"
     }
   ]
 }
