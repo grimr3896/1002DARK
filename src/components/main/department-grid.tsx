@@ -9,12 +9,9 @@ export function DepartmentGrid() {
   const departments = getDepartments();
 
   return (
-    <section id="departments" className="scroll-mt-20">
-      <div className="text-center mb-10">
-        <h2 className="text-3xl md:text-4xl font-bold font-headline">Explore by Department</h2>
-        <p className="mt-2 text-muted-foreground max-w-2xl mx-auto">
-          From hospitality to technology, find the perfect role that matches your skills and passion.
-        </p>
+    <>
+      <div className="text-center my-12">
+        <h3 className="text-2xl font-bold font-headline">Or Browse by Department</h3>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
         {departments.map((dept) => {
@@ -52,6 +49,6 @@ export function DepartmentGrid() {
           )
         })}
       </div>
-    </section>
+    </>
   );
 }
