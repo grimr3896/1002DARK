@@ -19,7 +19,6 @@ export function Footer() {
               <h4 className="font-semibold mb-1">Legal</h4>
               <Link href="/privacy-policy" className="text-sm text-muted-foreground hover:text-primary">Privacy Policy</Link>
               <Link href="/terms-conditions" className="text-sm text-muted-foreground hover:text-primary">Terms & Conditions</Link>
-              <Link href="/fraud-warning" className="text-sm text-muted-foreground hover:text-primary">Fraud Warning</Link>
             </div>
           </div>
         </div>
