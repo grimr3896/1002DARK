@@ -27,7 +27,11 @@ export default async function ApplyPage({ params }: ApplyPageProps) {
   return (
     <PublicLayout>
       <div className="relative">
-        <ApplicationForm role={role} department={department} tailoredDocs={tailoredDocs.requiredDocuments} />
+        <ApplicationForm 
+          role={role} 
+          departmentName={department.name} 
+          tailoredDocs={tailoredDocs.requiredDocuments} 
+        />
         <JobDetails role={role} />
       </div>
     </PublicLayout>

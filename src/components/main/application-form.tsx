@@ -7,7 +7,7 @@ import * as z from 'zod';
 import { useFormState } from 'react-dom';
 import { useRouter } from 'next/navigation';
 
-import type { Role, Department, DocumentFile } from '@/lib/types';
+import type { Role, DocumentFile } from '@/lib/types';
 import { submitApplication } from '@/lib/actions';
 
 import { Button } from '@/components/ui/button';
@@ -27,7 +27,7 @@ import { useToast } from '@/hooks/use-toast';
 
 interface ApplicationFormProps {
   role: Role;
-  department: Department;
+  departmentName: string;
   tailoredDocs: string[];
 }
 
@@ -43,7 +43,7 @@ const formSchema = z.object({
   yearsOfExperience: z.coerce.number().min(0, { message: 'Years of experience cannot be negative.' }),
 });
 
-export function ApplicationForm({ role, department, tailoredDocs }: ApplicationFormProps) {
+export function ApplicationForm({ role, departmentName, tailoredDocs }: ApplicationFormProps) {
   const [documents, setDocuments] = useState<DocumentFile[]>([]);
   const router = useRouter();
   const { toast } = useToast();
@@ -77,9 +77,9 @@ export function ApplicationForm({ role, department, tailoredDocs }: ApplicationF
       const newApplication = {
         id: `app-${Date.now()}`,
         roleId: role.id,
-        departmentId: department.id,
+        departmentId: role.departmentId,
         roleName: role.name,
-        departmentName: department.name,
+        departmentName: departmentName,
         fullName: submittedData.fullName,
         dateOfBirth: format(submittedData.dateOfBirth, 'yyyy-MM-dd'),
         gender: submittedData.gender,
@@ -104,7 +104,7 @@ export function ApplicationForm({ role, department, tailoredDocs }: ApplicationF
         variant: "destructive",
       });
     }
-  }, [state, router, toast, form, documents, role, department]);
+  }, [state, router, toast, form, documents, role, departmentName]);
 
   function handleFileChange(docName: string, file: File | null) {
     setDocuments(prev => {
@@ -128,7 +128,7 @@ export function ApplicationForm({ role, department, tailoredDocs }: ApplicationF
                 <CardHeader>
                 <p className="text-sm text-primary font-medium">Step 1 of 2</p>
                 <CardTitle className="font-headline text-3xl">Apply for {role.name}</CardTitle>
-                <CardDescription>Applying for a role in the {department.name} department. Fields marked with * are required.</CardDescription>
+                <CardDescription>Applying for a role in the {departmentName} department. Fields marked with * are required.</CardDescription>
                 </CardHeader>
                 <CardContent>
                 <Form {...form}>
