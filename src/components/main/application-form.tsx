@@ -1,10 +1,9 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useActionState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { useFormState } from 'react-dom';
 import { useRouter } from 'next/navigation';
 
 import type { Role, DocumentFile } from '@/lib/types';
@@ -48,7 +47,7 @@ export function ApplicationForm({ role, departmentName, tailoredDocs }: Applicat
   const router = useRouter();
   const { toast } = useToast();
 
-  const [state, formAction] = useFormState(submitApplication, { message: '', success: false });
+  const [state, formAction] = useActionState(submitApplication, { message: '', success: false });
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
