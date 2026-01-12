@@ -81,58 +81,60 @@ export function ApplicationsTable() {
 
   return (
     <div>
-      <div className="flex items-center gap-4 mb-4">
+      <div className="flex flex-col sm:flex-row items-center gap-4 mb-4">
         <Input
           placeholder="Filter by name or role..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          className="max-w-sm"
+          className="w-full sm:max-w-sm"
         />
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="outline">Filter by Status</Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent>
-            <DropdownMenuLabel>Status</DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            {(Object.keys(statusFilter) as Status[]).map(status => (
-              <DropdownMenuCheckboxItem
-                key={status}
-                checked={statusFilter[status]}
-                onCheckedChange={(checked) => handleStatusChange(status, Boolean(checked))}
-              >
-                {status}
-              </DropdownMenuCheckboxItem>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="outline">Filter by Department</Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent>
-            <DropdownMenuLabel>Department</DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            {departments.map(dept => (
-              <DropdownMenuCheckboxItem
-                key={dept.id}
-                checked={departmentFilter[dept.id] || false}
-                onCheckedChange={(checked) => handleDepartmentChange(dept.id, Boolean(checked))}
-              >
-                {dept.name}
-              </DropdownMenuCheckboxItem>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <div className="flex gap-2">
+            <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <Button variant="outline">Status</Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent>
+                <DropdownMenuLabel>Status</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                {(Object.keys(statusFilter) as Status[]).map(status => (
+                <DropdownMenuCheckboxItem
+                    key={status}
+                    checked={statusFilter[status]}
+                    onCheckedChange={(checked) => handleStatusChange(status, Boolean(checked))}
+                >
+                    {status}
+                </DropdownMenuCheckboxItem>
+                ))}
+            </DropdownMenuContent>
+            </DropdownMenu>
+            <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <Button variant="outline">Department</Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent>
+                <DropdownMenuLabel>Department</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                {departments.map(dept => (
+                <DropdownMenuCheckboxItem
+                    key={dept.id}
+                    checked={departmentFilter[dept.id] || false}
+                    onCheckedChange={(checked) => handleDepartmentChange(dept.id, Boolean(checked))}
+                >
+                    {dept.name}
+                </DropdownMenuCheckboxItem>
+                ))}
+            </DropdownMenuContent>
+            </DropdownMenu>
+        </div>
       </div>
       <div className="rounded-md border">
         <Table>
           <TableHeader>
             <TableRow>
               <TableHead>Applicant</TableHead>
-              <TableHead>Role</TableHead>
-              <TableHead>Department</TableHead>
-              <TableHead>Submitted On</TableHead>
+              <TableHead className="hidden md:table-cell">Role</TableHead>
+              <TableHead className="hidden lg:table-cell">Department</TableHead>
+              <TableHead className="hidden sm:table-cell">Submitted</TableHead>
               <TableHead>Status</TableHead>
               <TableHead><span className="sr-only">Actions</span></TableHead>
             </TableRow>
@@ -141,10 +143,13 @@ export function ApplicationsTable() {
             {filteredApplications.length > 0 ? (
               filteredApplications.map((app) => (
                 <TableRow key={app.id} className="cursor-pointer" onClick={() => router.push(`/admin/dashboard/application/${app.id}`)}>
-                  <TableCell className="font-medium">{app.fullName}</TableCell>
-                  <TableCell>{app.roleName}</TableCell>
-                  <TableCell>{app.departmentName}</TableCell>
-                  <TableCell>{format(new Date(app.submittedAt), 'PP')}</TableCell>
+                  <TableCell className="font-medium">
+                    <div>{app.fullName}</div>
+                    <div className="text-muted-foreground text-sm md:hidden">{app.roleName}</div>
+                  </TableCell>
+                  <TableCell className="hidden md:table-cell">{app.roleName}</TableCell>
+                  <TableCell className="hidden lg:table-cell">{app.departmentName}</TableCell>
+                  <TableCell className="hidden sm:table-cell">{format(new Date(app.submittedAt), 'PP')}</TableCell>
                   <TableCell>
                     <Badge variant={app.status === 'Approved' ? 'default' : app.status === 'Rejected' ? 'destructive' : 'secondary'}>
                       {app.status}

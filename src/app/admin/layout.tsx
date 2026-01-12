@@ -1,4 +1,4 @@
-import { SidebarProvider } from "@/components/ui/sidebar";
+import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 import { AdminSidebar } from "@/components/admin/admin-sidebar";
 
 export default function AdminLayout({
@@ -9,7 +9,9 @@ export default function AdminLayout({
   return (
     <SidebarProvider>
       <AdminSidebar />
-      <main className="flex-1 p-4 md:p-6 lg:p-8">{children}</main>
+      <SidebarInset>
+        <main className="p-4 md:p-6 lg:p-8">{children}</main>
+      </SidebarInset>
     </SidebarProvider>
   );
 }

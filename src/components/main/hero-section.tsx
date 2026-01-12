@@ -7,7 +7,7 @@ export function HeroSection() {
   const heroImage = PlaceHolderImages.find(img => img.id === 'hero');
 
   return (
-    <section className="relative w-full h-[60vh] md:h-[70vh] flex items-center justify-center text-center">
+    <section className="relative w-full h-[70vh] md:h-[80vh] flex items-center justify-center text-center">
       {heroImage && (
         <Image
           src={heroImage.imageUrl}
@@ -27,7 +27,7 @@ export function HeroSection() {
         <p className="mt-4 text-lg md:text-xl max-w-2xl mx-auto text-primary-foreground/90">
           Explore a wide range of job openings from leading companies around the world. Your dream career is just a click away.
         </p>
-        <div className="mt-8 flex justify-center">
+        <div className="mt-8 flex flex-col sm:flex-row justify-center gap-4">
           <Button size="lg" asChild className="bg-primary text-primary-foreground hover:bg-primary/90">
             <Link href="#departments">Explore Departments</Link>
           </Button>

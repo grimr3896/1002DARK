@@ -36,9 +36,9 @@ export default function RolePage({ params }: RolePageProps) {
   return (
     <PublicLayout>
       {/* Hero Section */}
-      <section className="bg-secondary/50 py-20 text-center">
+      <section className="bg-secondary/50 py-12 md:py-20 text-center">
         <div className="container">
-          <div className="flex justify-center items-center gap-4">
+          <div className="flex flex-wrap justify-center items-center gap-2 md:gap-4">
             {department && (
               <Badge variant="outline" className="mb-4 text-sm font-medium">
                 <department.icon className="mr-2 h-4 w-4" />
@@ -50,9 +50,9 @@ export default function RolePage({ params }: RolePageProps) {
                 {role.hourlyRate}/hr
             </Badge>
           </div>
-          <h1 className="text-4xl md:text-6xl font-bold font-headline tracking-tight">{role.name}</h1>
+          <h1 className="text-3xl md:text-6xl font-bold font-headline tracking-tight">{role.name}</h1>
           <p className="mt-4 text-lg text-muted-foreground">Location: International / Overseas</p>
-          <div className="mt-8 flex justify-center gap-4">
+          <div className="mt-8 flex flex-col sm:flex-row justify-center gap-4">
             <Link href={`/apply/${role.id}`} className={cn(buttonVariants({ size: "lg" }))}>
               Apply for This Role
             </Link>
@@ -64,7 +64,7 @@ export default function RolePage({ params }: RolePageProps) {
         </div>
       </section>
 
-      <div className="container mx-auto max-w-5xl px-4 py-16">
+      <div className="container mx-auto max-w-5xl px-4 py-12 md:py-16">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
           <div className="md:col-span-2 space-y-12">
             
@@ -154,18 +154,16 @@ export default function RolePage({ params }: RolePageProps) {
             {/* Application Flow Preview */}
             <section>
               <h2 className="text-3xl font-bold font-headline mb-6 text-center">Application Process</h2>
-              <div className="flex justify-between items-center relative max-w-3xl mx-auto">
-                <div className="absolute left-0 top-1/2 w-full h-0.5 bg-border -translate-y-1/2"></div>
-                <div className="flex justify-between w-full">
-                  {['Choose Role', 'Upload Documents', 'Submit', 'Admin Review'].map((step, index) => (
-                    <div key={index} className="z-10 text-center">
-                      <div className="w-12 h-12 rounded-full bg-secondary border-2 border-primary/50 flex items-center justify-center mx-auto mb-2 text-primary">
-                        {index + 1}
-                      </div>
-                      <p className="text-xs text-muted-foreground font-medium">{step}</p>
+              <div className="flex flex-col sm:flex-row justify-between items-center relative max-w-3xl mx-auto gap-4 sm:gap-0">
+                <div className="absolute left-0 top-1/2 w-full h-0.5 bg-border -translate-y-1/2 hidden sm:block"></div>
+                {['Choose Role', 'Upload Documents', 'Submit', 'Admin Review'].map((step, index) => (
+                  <div key={index} className="z-10 text-center w-full sm:w-auto">
+                    <div className="w-12 h-12 rounded-full bg-secondary border-2 border-primary/50 flex items-center justify-center mx-auto mb-2 text-primary">
+                      {index + 1}
                     </div>
-                  ))}
-                </div>
+                    <p className="text-xs text-muted-foreground font-medium">{step}</p>
+                  </div>
+                ))}
               </div>
             </section>
 
