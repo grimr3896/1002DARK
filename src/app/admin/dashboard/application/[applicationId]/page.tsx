@@ -1,3 +1,5 @@
+'use client';
+
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ApplicationView } from "@/components/admin/application-view";
@@ -5,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { ChevronLeft } from "lucide-react";
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
+import type { Application } from "@/lib/types";
+import { getApplicationById } from "@/lib/data";
 
 type ApplicationPageProps = {
   params: {
@@ -14,6 +18,10 @@ type ApplicationPageProps = {
 
 export default function ApplicationPage({ params }: ApplicationPageProps) {
   const { applicationId } = params;
+
+  // Since this is now a client component due to `usePathname` in children,
+  // we can fetch data directly or use an effect. For simplicity,
+  // let's assume ApplicationView handles its own data fetching.
 
   if (!applicationId) {
     notFound();

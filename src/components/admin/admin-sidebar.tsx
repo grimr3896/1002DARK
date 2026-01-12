@@ -2,8 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Briefcase, LayoutDashboard, LogOut, PanelLeft } from 'lucide-react';
-import { logout } from '@/lib/actions';
+import { Briefcase, LayoutDashboard, PanelLeft } from 'lucide-react';
 import {
   Sidebar,
   SidebarContent,
@@ -11,7 +10,6 @@ import {
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
-  SidebarFooter,
   useSidebar,
 } from '@/components/ui/sidebar';
 import { Button } from '../ui/button';
@@ -35,7 +33,7 @@ export function AdminSidebar() {
   const pathname = usePathname();
 
   const isActive = (path: string) => {
-    return pathname === path;
+    return pathname.startsWith(path);
   };
 
   return (
@@ -63,14 +61,6 @@ export function AdminSidebar() {
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarContent>
-        <SidebarFooter className="p-2 border-t">
-           <form action={logout}>
-              <button className="flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-left text-sm outline-none ring-sidebar-ring transition-[width,height,padding] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50">
-                  <LogOut className="h-4 w-4" />
-                  <span>Logout</span>
-              </button>
-          </form>
-        </SidebarFooter>
       </Sidebar>
     </>
   );

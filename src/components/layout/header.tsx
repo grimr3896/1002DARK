@@ -14,9 +14,12 @@ export function Header() {
           </span>
         </Link>
         <div className="flex flex-1 items-center justify-end space-x-2">
-          <Button variant="ghost" asChild>
-            <Link href="/admin">Admin</Link>
-          </Button>
+          <nav className="flex items-center gap-4 text-sm font-medium">
+            <Link href="/#departments" className="transition-colors hover:text-foreground/80 text-foreground/60">Jobs</Link>
+            <Link href="/recruitment-process" className="transition-colors hover:text-foreground/80 text-foreground/60">Recruitment Process</Link>
+            <Link href="/contact" className="transition-colors hover:text-foreground/80 text-foreground/60">Contact</Link>
+             <Link href="/admin/dashboard" className="transition-colors hover:text-foreground/80 text-foreground/60">Admin</Link>
+          </nav>
           <ThemeToggle />
         </div>
       </div>

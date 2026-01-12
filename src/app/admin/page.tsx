@@ -1,9 +1,5 @@
-import { LoginForm } from "@/components/admin/login-form";
+import { redirect } from 'next/navigation';
 
-export default function AdminLoginPage() {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-secondary">
-      <LoginForm />
-    </div>
-  );
+export default function AdminPage() {
+  redirect('/admin/dashboard');
 }
