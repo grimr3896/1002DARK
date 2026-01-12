@@ -1,4 +1,5 @@
 import type { LucideIcon } from "lucide-react";
+import type { Timestamp } from 'firebase/firestore';
 
 export interface Department {
   id: string;
@@ -46,13 +47,15 @@ export interface Application {
   educationLevel: string;
   yearsOfExperience: number;
   documents: DocumentFile[];
-  submittedAt: string;
+  submittedAt: Timestamp;
   status: 'Pending' | 'Approved' | 'Rejected';
   adminNotes?: string;
 }
 
 export interface DocumentFile {
   name: string;
-  url: string; // For simulation, this will be a blob URL or a fake URL
+  url: string;
   file?: File;
+  fileName?: string;
+  path?: string;
 }

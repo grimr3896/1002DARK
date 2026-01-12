@@ -1,23 +1,42 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useMemo } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Briefcase, CheckCircle, Clock, XCircle } from "lucide-react";
-import { getApplications } from '@/lib/data';
-import type { Application } from '@/lib/types';
+import { useCollection } from 'react-firebase-hooks/firestore';
+import { collection } from 'firebase/firestore';
+import { db } from '@/firebase/client';
+import { Skeleton } from '../ui/skeleton';
 
 export function StatsCards() {
-  const [stats, setStats] = useState({ total: 0, pending: 0, approved: 0, rejected: 0 });
+  const [snapshot, loading, error] = useCollection(collection(db, 'applications'));
 
-  useEffect(() => {
-    // This effect runs on the client, where localStorage is available.
-    const applications = getApplications();
+  const stats = useMemo(() => {
+    if (!snapshot) {
+      return { total: 0, pending: 0, approved: 0, rejected: 0 };
+    }
+    const applications = snapshot.docs.map(doc => doc.data());
     const total = applications.length;
     const pending = applications.filter(a => a.status === 'Pending').length;
     const approved = applications.filter(a => a.status === 'Approved').length;
     const rejected = applications.filter(a => a.status === 'Rejected').length;
-    setStats({ total, pending, approved, rejected });
-  }, []);
+    return { total, pending, approved, rejected };
+  }, [snapshot]);
+
+  if (loading) {
+    return (
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            <Skeleton className="h-28 w-full" />
+            <Skeleton className="h-28 w-full" />
+            <Skeleton className="h-28 w-full" />
+            <Skeleton className="h-28 w-full" />
+        </div>
+    )
+  }
+
+  if (error) {
+    return <p className="text-destructive">Error loading stats.</p>
+  }
 
   return (
     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">

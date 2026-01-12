@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from 'react';
 import { notFound } from 'next/navigation';
-import { getApplicationById } from '@/lib/data';
 import type { Application } from '@/lib/types';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -13,43 +12,77 @@ import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { Download, File as FileIcon, User, Briefcase, Mail, Phone, Globe, Calendar, GraduationCap, Clock } from 'lucide-react';
 import { format } from 'date-fns';
+import { useDocument } from 'react-firebase-hooks/firestore';
+import { doc, updateDoc } from 'firebase/firestore';
+import { db } from '@/firebase/client';
+import { Skeleton } from '../ui/skeleton';
+import { useToast } from '@/hooks/use-toast';
 
 type Status = "Pending" | "Approved" | "Rejected";
 
 export function ApplicationView({ applicationId }: { applicationId: string }) {
-  const [application, setApplication] = useState<Application | null>(null);
   const [status, setStatus] = useState<Status>('Pending');
   const [notes, setNotes] = useState('');
+  const [isUpdating, setIsUpdating] = useState(false);
+  const { toast } = useToast();
+
+  const [snapshot, loading, error] = useDocument(doc(db, `applications/${applicationId}`));
+
+  const application: Application | null = snapshot ? {
+    id: snapshot.id,
+    ...snapshot.data(),
+    submittedAt: snapshot.data()?.submittedAt?.toDate(),
+  } as Application : null;
 
   useEffect(() => {
-    const appData = getApplicationById(applicationId);
-    if (appData) {
-      setApplication(appData);
-      setStatus(appData.status);
-      setNotes(appData.adminNotes || '');
-    } else {
-      notFound();
+    if (application) {
+      setStatus(application.status);
+      setNotes(application.adminNotes || '');
     }
-  }, [applicationId]);
+  }, [application]);
+
+  if (loading) {
+    return (
+      <div className="grid md:grid-cols-3 gap-8">
+        <div className="md:col-span-2 space-y-8">
+          <Skeleton className="h-48 w-full" />
+          <Skeleton className="h-64 w-full" />
+        </div>
+        <div className="md:col-span-1">
+          <Skeleton className="h-96 w-full" />
+        </div>
+      </div>
+    );
+  }
   
-  if (!application) {
-    return <div>Loading...</div>; // Or a skeleton loader
+  if (error) {
+    return <p className="text-destructive">Error: {error.message}</p>;
   }
 
-  const handleStatusUpdate = () => {
-    // In a real app, this would be a server action.
-    // For this demo, we update localStorage.
-    const allApps = JSON.parse(localStorage.getItem('applications') || '[]');
-    const updatedApps = allApps.map((app: Application) => 
-      app.id === applicationId ? { ...app, status, adminNotes: notes } : app
-    );
-    localStorage.setItem('applications', JSON.stringify(updatedApps));
-    setApplication(prev => prev ? { ...prev, status, adminNotes: notes } : null);
-    alert('Application updated!');
+  if (!application) {
+    notFound();
+    return null;
+  }
+  
+  const handleStatusUpdate = async () => {
+    setIsUpdating(true);
+    try {
+      const appRef = doc(db, 'applications', applicationId);
+      await updateDoc(appRef, {
+        status: status,
+        adminNotes: notes
+      });
+      toast({ title: "Success", description: "Application updated successfully." });
+    } catch (e) {
+      console.error(e);
+      toast({ title: "Error", description: "Failed to update application.", variant: "destructive" });
+    } finally {
+      setIsUpdating(false);
+    }
   };
 
   const statusVariant = application.status === 'Approved' ? 'default' : application.status === 'Rejected' ? 'destructive' : 'secondary';
-
+  
   return (
     <div className="grid md:grid-cols-3 gap-8">
       <div className="md:col-span-2 space-y-8">
@@ -60,7 +93,7 @@ export function ApplicationView({ applicationId }: { applicationId: string }) {
               <Badge variant={statusVariant}>{application.status}</Badge>
             </CardTitle>
             <CardDescription>
-                Applied for {application.roleName} in {application.departmentName} on {format(new Date(application.submittedAt), 'PPP')}
+                Applied for {application.roleName} in {application.departmentName} on {application.submittedAt ? format(application.submittedAt, 'PPP') : 'N/A'}
             </CardDescription>
           </CardHeader>
           <CardContent className="grid sm:grid-cols-2 gap-6">
@@ -82,14 +115,14 @@ export function ApplicationView({ applicationId }: { applicationId: string }) {
             <CardTitle className="font-headline text-2xl">Uploaded Documents</CardTitle>
           </CardHeader>
           <CardContent className="grid sm:grid-cols-2 gap-4">
-            {application.documents.map(doc => (
+            {application.documents?.map(doc => (
               <div key={doc.name} className="flex items-center justify-between p-3 border rounded-md bg-secondary/50">
-                <div className="flex items-center gap-3">
-                  <FileIcon className="w-5 h-5 text-muted-foreground" />
-                  <span className="font-medium">{doc.name}</span>
+                <div className="flex items-center gap-3 overflow-hidden">
+                  <FileIcon className="w-5 h-5 text-muted-foreground flex-shrink-0" />
+                  <span className="font-medium truncate" title={doc.fileName}>{doc.name}</span>
                 </div>
                 <Button variant="ghost" size="icon" asChild>
-                  <a href={doc.url} download><Download className="w-5 h-5" /></a>
+                  <a href={doc.url} download target="_blank" rel="noopener noreferrer"><Download className="w-5 h-5" /></a>
                 </Button>
               </div>
             ))}
@@ -127,8 +160,10 @@ export function ApplicationView({ applicationId }: { applicationId: string }) {
               />
             </div>
             <Separator />
-            <Button className="w-full" onClick={handleStatusUpdate}>Save Changes</Button>
-            <Button variant="outline" className="w-full">Download All as ZIP</Button>
+            <Button className="w-full" onClick={handleStatusUpdate} disabled={isUpdating}>
+              {isUpdating ? 'Saving...' : 'Save Changes'}
+            </Button>
+            <Button variant="outline" className="w-full" disabled>Download All as ZIP</Button>
           </CardContent>
         </Card>
       </div>

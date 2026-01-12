@@ -22,14 +22,17 @@ import {
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
-import { getApplications, getDepartments } from '@/lib/data';
+import { getDepartments } from '@/lib/data';
 import type { Application } from '@/lib/types';
 import { format } from 'date-fns';
+import { useCollection } from 'react-firebase-hooks/firestore';
+import { collection, query, orderBy } from 'firebase/firestore';
+import { db } from '@/firebase/client';
+import { Skeleton } from '../ui/skeleton';
 
 type Status = "Pending" | "Approved" | "Rejected";
 
 export function ApplicationsTable() {
-  const [allApplications, setAllApplications] = useState<Application[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<Record<Status, boolean>>({
     Pending: true,
@@ -41,6 +44,19 @@ export function ApplicationsTable() {
   const router = useRouter();
   const departments = getDepartments();
 
+  const [applicationsSnapshot, loading, error] = useCollection(
+    query(collection(db, 'applications'), orderBy('submittedAt', 'desc'))
+  );
+
+  const allApplications: Application[] = useMemo(() => {
+    if (!applicationsSnapshot) return [];
+    return applicationsSnapshot.docs.map(doc => ({
+      id: doc.id,
+      ...doc.data(),
+      submittedAt: doc.data().submittedAt?.toDate() // Convert Firestore Timestamp to Date
+    } as Application));
+  }, [applicationsSnapshot]);
+
   useEffect(() => {
     // Initialize department filter with all departments selected
     const initialDeptFilter: Record<string, boolean> = {};
@@ -48,9 +64,7 @@ export function ApplicationsTable() {
       initialDeptFilter[dept.id] = true;
     });
     setDepartmentFilter(initialDeptFilter);
-    // Load applications from localStorage on client side
-    setAllApplications(getApplications());
-  }, []);
+  }, [departments]);
 
   const filteredApplications = useMemo(() => {
     const activeStatuses = Object.entries(statusFilter)
@@ -78,6 +92,10 @@ export function ApplicationsTable() {
   const handleDepartmentChange = (deptId: string, checked: boolean) => {
     setDepartmentFilter(prev => ({ ...prev, [deptId]: checked }));
   };
+  
+  if (error) {
+    return <p className="text-destructive">Error: {error.message}</p>;
+  }
 
   return (
     <div>
@@ -140,7 +158,17 @@ export function ApplicationsTable() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {filteredApplications.length > 0 ? (
+            {loading ? (
+                <TableRow>
+                    <TableCell colSpan={6}>
+                        <div className="space-y-2">
+                            <Skeleton className="h-12 w-full" />
+                            <Skeleton className="h-12 w-full" />
+                            <Skeleton className="h-12 w-full" />
+                        </div>
+                    </TableCell>
+                </TableRow>
+            ) : filteredApplications.length > 0 ? (
               filteredApplications.map((app) => (
                 <TableRow key={app.id} className="cursor-pointer" onClick={() => router.push(`/admin/dashboard/application/${app.id}`)}>
                   <TableCell className="font-medium">
@@ -149,7 +177,7 @@ export function ApplicationsTable() {
                   </TableCell>
                   <TableCell className="hidden md:table-cell">{app.roleName}</TableCell>
                   <TableCell className="hidden lg:table-cell">{app.departmentName}</TableCell>
-                  <TableCell className="hidden sm:table-cell">{format(new Date(app.submittedAt), 'PP')}</TableCell>
+                  <TableCell className="hidden sm:table-cell">{app.submittedAt ? format(app.submittedAt, 'PP') : 'N/A'}</TableCell>
                   <TableCell>
                     <Badge variant={app.status === 'Approved' ? 'default' : app.status === 'Rejected' ? 'destructive' : 'secondary'}>
                       {app.status}

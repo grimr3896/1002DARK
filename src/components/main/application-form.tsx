@@ -1,12 +1,13 @@
 'use client';
 
-import React, { useState, useEffect, useActionState } from 'react';
+import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useRouter } from 'next/navigation';
+import { useActionState } from 'react';
 
-import type { Role, DocumentFile } from '@/lib/types';
+import type { Role } from '@/lib/types';
 import { submitApplication } from '@/lib/actions';
 
 import { Button } from '@/components/ui/button';
@@ -43,11 +44,17 @@ const formSchema = z.object({
 
 const compulsoryDocs = ["National ID", "Passport", "CV", "Passport Photo"];
 
+type DocumentFile = {
+  name: string;
+  file: File | null;
+};
+
 export function ApplicationForm({ role, departmentName }: ApplicationFormProps) {
   const [documents, setDocuments] = useState<DocumentFile[]>([]);
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const router = useRouter();
   const { toast } = useToast();
+
+  const [state, formAction, isSubmitting] = useActionState(submitApplication, null);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -62,9 +69,9 @@ export function ApplicationForm({ role, departmentName }: ApplicationFormProps) 
     },
   });
 
-  const handleSubmit = async (values: z.infer<typeof formSchema>) => {
-    setIsSubmitting(true);
-    
+  const handleFormSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
     const missingDocs = compulsoryDocs.filter(
       docName => !documents.some(doc => doc.name === docName && doc.file)
     );
@@ -75,173 +82,186 @@ export function ApplicationForm({ role, departmentName }: ApplicationFormProps) 
         description: `Please upload all required documents: ${missingDocs.join(', ')}`,
         variant: "destructive",
       });
-      setIsSubmitting(false);
       return;
     }
-
-    // In a real app, this data would be sent to a server action.
-    // For this demo, we simulate success and save to localStorage.
-    await new Promise(resolve => setTimeout(resolve, 1000));
-
-    const newApplication = {
-      id: `app-${Date.now()}`,
-      roleId: role.id,
-      departmentId: role.departmentId,
-      roleName: role.name,
-      departmentName: departmentName,
-      ...values,
-      dateOfBirth: format(values.dateOfBirth, 'yyyy-MM-dd'),
-      documents: documents.map(d => ({ name: d.name, url: '#' })), // Don't store file content
-      submittedAt: new Date().toISOString(),
-      status: 'Pending',
-    };
     
-    const existingApps = JSON.parse(localStorage.getItem('applications') || '[]');
-    localStorage.setItem('applications', JSON.stringify([newApplication, ...existingApps]));
-    
-    toast({
-      title: "Application Submitted!",
-      description: "We have received your application and will be in touch soon.",
+    const formData = new FormData(event.currentTarget);
+    documents.forEach((doc, index) => {
+        if (doc.file) {
+            formData.append(`documents[${index}][name]`, doc.name);
+            formData.append(`documents[${index}][file]`, doc.file);
+        }
     });
 
-    router.push('/apply/success');
+    // Add role and department info
+    formData.append('roleId', role.id);
+    formData.append('departmentId', role.departmentId);
+    formData.append('roleName', role.name);
+    formData.append('departmentName', departmentName);
+    
+    // Format date for server action
+    const dob = form.getValues('dateOfBirth');
+    if (dob) {
+      formData.set('dateOfBirth', format(dob, 'yyyy-MM-dd'));
+    }
+
+    formAction(formData);
   };
   
+  React.useEffect(() => {
+    if (state?.success) {
+      toast({
+        title: "Application Submitted!",
+        description: "We have received your application and will be in touch soon.",
+      });
+      router.push('/apply/success');
+    } else if (state?.message && !state.success) {
+      toast({
+        title: "Submission Failed",
+        description: state.message,
+        variant: "destructive",
+      });
+    }
+  }, [state, router, toast]);
+
   function handleFileChange(docName: string, file: File | null) {
     setDocuments(prev => {
-      const existing = prev.find(d => d.name === docName);
+      const existingIndex = prev.findIndex(d => d.name === docName);
       if (file) {
-        if (existing) {
-          return prev.map(d => d.name === docName ? { ...d, file } : d);
+        const newDoc = { name: docName, file };
+        if (existingIndex > -1) {
+          const newDocs = [...prev];
+          newDocs[existingIndex] = newDoc;
+          return newDocs;
         } else {
-          return [...prev, { name: docName, url: '', file }];
+          return [...prev, newDoc];
         }
       } else {
         return prev.filter(d => d.name !== docName);
       }
     });
   }
-
+  
   return (
     <div className="sticky top-0 z-20 bg-background/80 backdrop-blur-sm">
-        <div className="container mx-auto max-w-4xl px-4 py-8">
-            <Card className="shadow-2xl">
-                <CardHeader>
-                <p className="text-sm text-primary font-medium">Step 1 of 2</p>
-                <CardTitle className="font-headline text-3xl">Apply for {role.name}</CardTitle>
-                <CardDescription>Applying for a role in the {departmentName} department. Fields marked with * are required.</CardDescription>
-                </CardHeader>
-                <CardContent>
-                <Form {...form}>
-                    <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-8">
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <FormField control={form.control} name="fullName" render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>Full Name *</FormLabel>
-                                    <FormControl><Input placeholder="John Doe" {...field} /></FormControl>
-                                    <FormMessage />
-                                </FormItem>
-                            )}/>
-                            <FormField control={form.control} name="dateOfBirth" render={({ field }) => (
-                                <FormItem className="flex flex-col">
-                                    <FormLabel>Date of Birth *</FormLabel>
-                                    <Popover>
-                                        <PopoverTrigger asChild>
-                                        <FormControl>
-                                            <Button variant={"outline"} className={cn("pl-3 text-left font-normal", !field.value && "text-muted-foreground")}>
-                                            {field.value ? format(field.value, "PPP") : <span>Pick a date</span>}
-                                            <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                                            </Button>
-                                        </FormControl>
-                                        </PopoverTrigger>
-                                        <PopoverContent className="w-auto p-0" align="start">
-                                            <Calendar mode="single" selected={field.value} onSelect={field.onChange} disabled={(date) => date > new Date() || date < new Date("1930-01-01")} initialFocus />
-                                        </PopoverContent>
-                                    </Popover>
-                                    <FormMessage />
-                                </FormItem>
-                            )}/>
-                            <FormField control={form.control} name="gender" render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>Gender *</FormLabel>
-                                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                        <FormControl><SelectTrigger><SelectValue placeholder="Select your gender" /></SelectTrigger></FormControl>
-                                        <SelectContent>
-                                            <SelectItem value="Male">Male</SelectItem>
-                                            <SelectItem value="Female">Female</SelectItem>
-                                            <SelectItem value="Other">Other</SelectItem>
-                                        </SelectContent>
-                                    </Select>
-                                    <FormMessage />
-                                </FormItem>
-                            )}/>
-                             <FormField control={form.control} name="nationality" render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>Nationality *</FormLabel>
-                                    <FormControl><Input placeholder="e.g. Canadian" {...field} /></FormControl>
-                                    <FormMessage />
-                                </FormItem>
-                            )}/>
-                             <FormField control={form.control} name="phone" render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>Phone Number *</FormLabel>
-                                    <FormControl><Input type="tel" placeholder="+1 (555) 123-4567" {...field} /></FormControl>
-                                    <FormMessage />
-                                </FormItem>
-                            )}/>
-                             <FormField control={form.control} name="email" render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>Email Address *</FormLabel>
-                                    <FormControl><Input type="email" placeholder="you@example.com" {...field} /></FormControl>
-                                    <FormMessage />
-                                </FormItem>
-                            )}/>
-                             <FormField control={form.control} name="address" render={({ field }) => (
-                                <FormItem className="md:col-span-2">
-                                    <FormLabel>Full Address *</FormLabel>
-                                    <FormControl><Textarea placeholder="123 Main St, Anytown, AT 12345" {...field} /></FormControl>
-                                    <FormMessage />
-                                </FormItem>
-                            )}/>
-                             <FormField control={form.control} name="educationLevel" render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>Highest Education Level *</FormLabel>
-                                    <FormControl><Input placeholder="e.g. Bachelor's in Marketing" {...field} /></FormControl>
-                                    <FormMessage />
-                                </FormItem>
-                            )}/>
-                             <FormField control={form.control} name="yearsOfExperience" render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>Years of Professional Experience</FormLabel>
-                                    <FormControl><Input type="number" min="0" {...field} /></FormControl>
-                                    <FormMessage />
-                                </FormItem>
-                            )}/>
-                        </div>
-                        
-                        <div className="space-y-4">
-                            <Label className="text-lg font-semibold">Required Documents</Label>
-                            <p className="text-sm text-muted-foreground">All documents listed below are compulsory for your application to be considered.</p>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                {compulsoryDocs.map(docName => (
-                                    <FormItem key={docName}>
-                                        <FormLabel>{docName} *</FormLabel>
-                                        <FormControl>
-                                            <FileUpload docName={docName} onFileChange={handleFileChange} />
-                                        </FormControl>
-                                    </FormItem>
-                                ))}
-                            </div>
-                        </div>
+      <div className="container mx-auto max-w-4xl px-4 py-8">
+        <Card className="shadow-2xl">
+          <CardHeader>
+            <p className="text-sm text-primary font-medium">Step 1 of 2</p>
+            <CardTitle className="font-headline text-3xl">Apply for {role.name}</CardTitle>
+            <CardDescription>Applying for a role in the {departmentName} department. Fields marked with * are required.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Form {...form}>
+              <form onSubmit={handleFormSubmit} className="space-y-8">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <FormField control={form.control} name="fullName" render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Full Name *</FormLabel>
+                      <FormControl><Input placeholder="John Doe" {...field} /></FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}/>
+                  <FormField control={form.control} name="dateOfBirth" render={({ field }) => (
+                    <FormItem className="flex flex-col">
+                      <FormLabel>Date of Birth *</FormLabel>
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <FormControl>
+                            <Button variant={"outline"} className={cn("pl-3 text-left font-normal", !field.value && "text-muted-foreground")}>
+                              {field.value ? format(field.value, "PPP") : <span>Pick a date</span>}
+                              <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                            </Button>
+                          </FormControl>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0" align="start">
+                          <Calendar mode="single" selected={field.value} onSelect={field.onChange} disabled={(date) => date > new Date() || date < new Date("1930-01-01")} initialFocus />
+                        </PopoverContent>
+                      </Popover>
+                      <FormMessage />
+                    </FormItem>
+                  )}/>
+                  <FormField control={form.control} name="gender" render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Gender *</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl><SelectTrigger><SelectValue placeholder="Select your gender" /></SelectTrigger></FormControl>
+                        <SelectContent>
+                          <SelectItem value="Male">Male</SelectItem>
+                          <SelectItem value="Female">Female</SelectItem>
+                          <SelectItem value="Other">Other</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}/>
+                  <FormField control={form.control} name="nationality" render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Nationality *</FormLabel>
+                      <FormControl><Input placeholder="e.g. Canadian" {...field} /></FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}/>
+                  <FormField control={form.control} name="phone" render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Phone Number *</FormLabel>
+                      <FormControl><Input type="tel" placeholder="+1 (555) 123-4567" {...field} /></FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}/>
+                  <FormField control={form.control} name="email" render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Email Address *</FormLabel>
+                      <FormControl><Input type="email" placeholder="you@example.com" {...field} /></FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}/>
+                  <FormField control={form.control} name="address" render={({ field }) => (
+                    <FormItem className="md:col-span-2">
+                      <FormLabel>Full Address *</FormLabel>
+                      <FormControl><Textarea placeholder="123 Main St, Anytown, AT 12345" {...field} /></FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}/>
+                  <FormField control={form.control} name="educationLevel" render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Highest Education Level *</FormLabel>
+                      <FormControl><Input placeholder="e.g. Bachelor's in Marketing" {...field} /></FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}/>
+                  <FormField control={form.control} name="yearsOfExperience" render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Years of Professional Experience</FormLabel>
+                      <FormControl><Input type="number" min="0" {...field} /></FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}/>
+                </div>
+                
+                <div className="space-y-4">
+                  <Label className="text-lg font-semibold">Required Documents</Label>
+                  <p className="text-sm text-muted-foreground">All documents listed below are compulsory for your application to be considered.</p>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {compulsoryDocs.map(docName => (
+                      <FormItem key={docName}>
+                        <FormLabel>{docName} *</FormLabel>
+                        <FormControl>
+                          <FileUpload docName={docName} onFileChange={handleFileChange} />
+                        </FormControl>
+                      </FormItem>
+                    ))}
+                  </div>
+                </div>
 
-                        <Button type="submit" className="w-full" disabled={isSubmitting}>
-                            {isSubmitting ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Submitting...</> : "Submit Application"}
-                        </Button>
-                    </form>
-                </Form>
-                </CardContent>
-            </Card>
-        </div>
+                <Button type="submit" className="w-full" disabled={isSubmitting}>
+                  {isSubmitting ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Submitting...</> : "Submit Application"}
+                </Button>
+              </form>
+            </Form>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }

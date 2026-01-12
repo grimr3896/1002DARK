@@ -10,6 +10,9 @@ import {
   BookOpen,
 } from 'lucide-react';
 
+// NOTE: This file now primarily serves to provide static data for departments and roles.
+// Application data is now managed in Firestore.
+
 export const departments: Department[] = [
   { id: 'hospitality', name: 'Hospitality & Tourism', icon: CookingPot, description: 'Join the vibrant world of hospitality and create memorable experiences for guests worldwide.' },
   { id: 'construction', name: 'Construction', icon: HardHat, description: 'Build the future with a career in construction, from skyscrapers to infrastructure.' },
@@ -385,80 +388,6 @@ export const roles: Role[] = [
   }
 ];
 
-export const applications: Application[] = [
-    {
-      id: 'app-1',
-      roleId: 'software-developer',
-      departmentId: 'it',
-      roleName: 'Software Developer',
-      departmentName: 'Information Technology',
-      fullName: 'Jane Doe',
-      dateOfBirth: '1995-08-15',
-      gender: 'Female',
-      nationality: 'American',
-      phone: '+1-202-555-0184',
-      email: 'jane.doe@example.com',
-      address: '123 Tech Avenue, Silicon Valley, CA',
-      educationLevel: "Bachelor's Degree in Computer Science",
-      yearsOfExperience: 5,
-      documents: [
-        { name: 'Passport', url: '#' },
-        { name: 'CV', url: '#' },
-        { name: 'IT qualification', url: '#'},
-      ],
-      submittedAt: '2024-05-10T14:48:00.000Z',
-      status: 'Approved',
-      adminNotes: 'Excellent candidate with strong portfolio. Matches all requirements.'
-    },
-    {
-      id: 'app-2',
-      roleId: 'nurse',
-      departmentId: 'healthcare',
-      roleName: 'Nurse',
-      departmentName: 'Healthcare',
-      fullName: 'John Smith',
-      dateOfBirth: '1992-03-22',
-      gender: 'Male',
-      nationality: 'British',
-      phone: '+44-20-7946-0958',
-      email: 'john.smith@example.com',
-      address: '45 Health Way, London, UK',
-      educationLevel: "Bachelor of Science in Nursing",
-      yearsOfExperience: 8,
-      documents: [
-        { name: 'Passport', url: '#' },
-        { name: 'National ID', url: '#' },
-        { name: 'CV', url: '#' },
-        { name: 'Nursing license', url: '#'}
-      ],
-      submittedAt: '2024-05-12T09:21:00.000Z',
-      status: 'Pending',
-      adminNotes: 'Awaiting verification of nursing license.'
-    },
-    {
-      id: 'app-3',
-      roleId: 'truck-driver',
-      departmentId: 'transportation',
-      roleName: 'Truck Driver',
-      departmentName: 'Transportation',
-      fullName: 'Carlos Gomez',
-      dateOfBirth: '1985-11-05',
-      gender: 'Male',
-      nationality: 'Mexican',
-      phone: '+52-55-1234-5678',
-      email: 'carlos.gomez@example.com',
-      address: '789 Logistics Rd, Mexico City, Mexico',
-      educationLevel: "High School Diploma",
-      yearsOfExperience: 12,
-      documents: [
-        { name: 'Passport', url: '#' },
-        { name: 'Valid driving license (correct class)', url: '#' },
-      ],
-      submittedAt: '2024-05-09T18:05:00.000Z',
-      status: 'Rejected',
-      adminNotes: 'Driving license expired. Applicant informed.'
-    }
-];
 
 // Helper functions to get data
 export const getDepartments = () => departments;
@@ -467,17 +396,3 @@ export const getDepartmentById = (id: string) => departments.find(d => d.id === 
 export const getRoles = () => roles;
 export const getRolesByDepartment = (departmentId: string) => roles.filter(r => r.departmentId === departmentId);
 export const getRoleById = (id:string) => roles.find(r => r.id === id);
-
-// In a real app, this would be a database query.
-// For this academic project, we'll manage applications in local storage.
-export const getApplications = (): Application[] => {
-  if (typeof window === 'undefined') {
-    return applications; // Return default for SSR
-  }
-  const storedApps = window.localStorage.getItem('applications');
-  return storedApps ? JSON.parse(storedApps) : applications;
-};
-
-export const getApplicationById = (id: string): Application | undefined => {
-  return getApplications().find(app => app.id === id);
-}
