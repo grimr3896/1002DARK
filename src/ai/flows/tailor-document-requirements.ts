@@ -37,7 +37,7 @@ const prompt = ai.definePrompt({
 
   Consider base documents (Passport, National ID, Birth certificate, CV, Passport photo, Police clearance, Medical report) and add role-specific documents.
 
-  Return a list of documents that are required for the following job role: {{{jobRole}}}.',
+  Return a list of documents that are required for the following job role: {{{jobRole}}}.`,
 });
 
 const tailorDocumentRequirementsFlow = ai.defineFlow(
