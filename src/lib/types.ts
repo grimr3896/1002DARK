@@ -26,7 +26,8 @@ export interface Role {
     accommodation: string;
     insurance: string;
     travelSupport: string;
-  }
+  };
+  hourlyRate: number;
 }
 
 export interface Application {

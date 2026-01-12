@@ -5,7 +5,7 @@ import { PublicLayout } from "@/components/layout/public-layout";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Check, FileText, Briefcase, Clock, Building, Shield, Plane, ArrowRight, UserCheck } from "lucide-react";
+import { Check, FileText, Briefcase, Clock, Building, Shield, Plane, ArrowRight, UserCheck, Euro } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const baseDocuments = [
@@ -38,12 +38,18 @@ export default function RolePage({ params }: RolePageProps) {
       {/* Hero Section */}
       <section className="bg-secondary/50 py-20 text-center">
         <div className="container">
-          {department && (
-            <Badge variant="outline" className="mb-4 text-sm font-medium">
-              <department.icon className="mr-2 h-4 w-4" />
-              {department.name}
+          <div className="flex justify-center items-center gap-4">
+            {department && (
+              <Badge variant="outline" className="mb-4 text-sm font-medium">
+                <department.icon className="mr-2 h-4 w-4" />
+                {department.name}
+              </Badge>
+            )}
+             <Badge variant="secondary" className="mb-4 text-sm font-medium">
+                <Euro className="mr-2 h-4 w-4" />
+                {role.hourlyRate}/hr
             </Badge>
-          )}
+          </div>
           <h1 className="text-4xl md:text-6xl font-bold font-headline tracking-tight">{role.name}</h1>
           <p className="mt-4 text-lg text-muted-foreground">Location: International / Overseas</p>
           <div className="mt-8 flex justify-center gap-4">

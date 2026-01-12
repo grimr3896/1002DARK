@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 
 type DepartmentPageProps = {
   params: {
@@ -51,7 +52,10 @@ export default function DepartmentPage({ params }: DepartmentPageProps) {
               {roles.map((role) => (
                 <AccordionItem value={role.id} key={role.id}>
                   <AccordionTrigger className="text-lg font-semibold hover:no-underline">
-                    {role.name}
+                    <div className="flex items-center justify-between w-full pr-4">
+                      <span>{role.name}</span>
+                      <Badge variant="secondary">€{role.hourlyRate}/hr</Badge>
+                    </div>
                   </AccordionTrigger>
                   <AccordionContent className="pt-2">
                     <p className="text-muted-foreground mb-4">{role.overview}</p>
