@@ -5,7 +5,7 @@ import { PublicLayout } from "@/components/layout/public-layout";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Check, FileText, Briefcase, Clock, Building, Shield, Plane, ArrowRight, UserCheck, Euro } from "lucide-react";
+import { Check, FileText, Briefcase, Clock, Building, Shield, Plane, ArrowRight, UserCheck, DollarSign } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const baseDocuments = [
@@ -46,7 +46,7 @@ export default function RolePage({ params }: RolePageProps) {
               </Badge>
             )}
              <Badge variant="secondary" className="mb-4 text-sm font-medium">
-                <Euro className="mr-2 h-4 w-4" />
+                <DollarSign className="mr-2 h-4 w-4" />
                 {role.hourlyRate}/hr
             </Badge>
           </div>

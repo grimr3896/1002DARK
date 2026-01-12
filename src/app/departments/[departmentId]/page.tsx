@@ -54,7 +54,7 @@ export default function DepartmentPage({ params }: DepartmentPageProps) {
                   <AccordionTrigger className="text-lg font-semibold hover:no-underline">
                     <div className="flex items-center justify-between w-full pr-4">
                       <span>{role.name}</span>
-                      <Badge variant="secondary">€{role.hourlyRate}/hr</Badge>
+                      <Badge variant="secondary">${role.hourlyRate}/hr</Badge>
                     </div>
                   </AccordionTrigger>
                   <AccordionContent className="pt-2">
