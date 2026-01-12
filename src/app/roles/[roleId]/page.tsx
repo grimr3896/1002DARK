@@ -2,11 +2,12 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getRoleById, getDepartmentById } from "@/lib/data";
 import { PublicLayout } from "@/components/layout/public-layout";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Check, FileText, Briefcase, Clock, Building, Shield, Plane, ArrowRight, UserCheck, DollarSign } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { RoleHeroActions } from "@/components/main/role-hero-actions";
 
 const baseDocuments = [
   "Passport (valid 6+ months)",
@@ -52,15 +53,7 @@ export default function RolePage({ params }: RolePageProps) {
           </div>
           <h1 className="text-3xl md:text-6xl font-bold font-headline tracking-tight">{role.name}</h1>
           <p className="mt-4 text-lg text-muted-foreground">Location: International / Overseas</p>
-          <div className="mt-8 flex flex-col sm:flex-row justify-center gap-4">
-            <Link href={`/apply/${role.id}`} className={cn(buttonVariants({ size: "lg" }))}>
-              Apply for This Role
-            </Link>
-            <Button size="lg" variant="outline" disabled>
-              <FileText className="mr-2 h-4 w-4" />
-              Download Role Summary
-            </Button>
-          </div>
+          <RoleHeroActions roleId={role.id} />
         </div>
       </section>
 
