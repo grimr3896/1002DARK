@@ -1,0 +1,48 @@
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  #printable-area, #printable-area * {
+    visibility: visible;
+  }
+
+  #printable-area {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+  }
+
+  /* Hide elements that shouldn't be in the print summary */
+  header,
+  footer,
+  #non-printable-sidebar,
+  .print-hide {
+    display: none !important;
+  }
+
+  section, .container {
+    padding-top: 0 !important;
+    padding-bottom: 1rem !important;
+  }
+
+  .bg-secondary\/50 {
+    background-color: transparent !important;
+  }
+
+  .text-3xl {
+    font-size: 1.5rem; /* 24px */
+    line-height: 2rem; /* 32px */
+  }
+
+  .text-6xl {
+    font-size: 2.25rem; /* 36px */
+    line-height: 2.5rem; /* 40px */
+  }
+
+  .card {
+    border: 1px solid #e5e7eb;
+    box-shadow: none;
+  }
+}
