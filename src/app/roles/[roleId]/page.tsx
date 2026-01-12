@@ -14,7 +14,7 @@ const baseDocuments = [
   "National ID",
   "Birth Certificate",
   "Updated CV",
-  "Passport-size photograph",
+  "Passport-size Photo",
   "Police Clearance Certificate",
   "Medical Fitness Report",
 ];
@@ -119,7 +119,7 @@ export default function RolePage({ params }: RolePageProps) {
                 <h2 className="text-3xl font-bold font-headline mb-4">Required Documentation</h2>
                 <div className="grid md:grid-cols-2 gap-8">
                   <div>
-                    <h3 className="font-semibold text-lg mb-3">Base Documents</h3>
+                    <h3 className="font-semibold text-lg mb-3">Base Documents (Compulsory)</h3>
                     <ul className="space-y-2">
                       {baseDocuments.map((doc, index) => (
                         <li key={index} className="flex items-center text-muted-foreground">

@@ -42,7 +42,15 @@ const formSchema = z.object({
   yearsOfExperience: z.coerce.number().min(0, { message: 'Years of experience cannot be negative.' }),
 });
 
-const compulsoryDocs = ["National ID", "Passport", "CV", "Passport Photo"];
+const baseDocuments = [
+  "Passport (valid 6+ months)",
+  "National ID",
+  "Birth Certificate",
+  "Updated CV",
+  "Passport-size Photo",
+  "Police Clearance Certificate",
+  "Medical Fitness Report",
+];
 
 type DocumentFile = {
   name: string;
@@ -69,16 +77,18 @@ export function ApplicationForm({ role, departmentName }: ApplicationFormProps) 
     },
   });
 
+  const allRequiredDocs = [...baseDocuments];
+
   const handleFormSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    const missingDocs = compulsoryDocs.filter(
+    const missingDocs = allRequiredDocs.filter(
       docName => !documents.some(doc => doc.name === docName && doc.file)
     );
 
     if (missingDocs.length > 0) {
       toast({
-        title: "Missing Documents",
+        title: "Missing Compulsory Documents",
         description: `Please upload all required documents: ${missingDocs.join(', ')}`,
         variant: "destructive",
       });
@@ -153,7 +163,7 @@ export function ApplicationForm({ role, departmentName }: ApplicationFormProps) 
           </CardHeader>
           <CardContent>
             <Form {...form}>
-              <form onSubmit={handleFormSubmit} className="space-y-8">
+              <form onSubmit={form.handleSubmit(() => handleFormSubmit(event as any))} className="space-y-8">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <FormField control={form.control} name="fullName" render={({ field }) => (
                     <FormItem>
@@ -240,10 +250,10 @@ export function ApplicationForm({ role, departmentName }: ApplicationFormProps) 
                 </div>
                 
                 <div className="space-y-4">
-                  <Label className="text-lg font-semibold">Required Documents</Label>
+                  <Label className="text-lg font-semibold">Base Documents (Compulsory)</Label>
                   <p className="text-sm text-muted-foreground">All documents listed below are compulsory for your application to be considered.</p>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {compulsoryDocs.map(docName => (
+                    {baseDocuments.map(docName => (
                       <FormItem key={docName}>
                         <FormLabel>{docName} *</FormLabel>
                         <FormControl>
@@ -253,6 +263,23 @@ export function ApplicationForm({ role, departmentName }: ApplicationFormProps) 
                     ))}
                   </div>
                 </div>
+
+                {role.specificDocuments.length > 0 && (
+                   <div className="space-y-4">
+                    <Label className="text-lg font-semibold">Role-Specific Documents (Optional)</Label>
+                     <p className="text-sm text-muted-foreground">These documents are recommended but not compulsory for this role.</p>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {role.specificDocuments.map(docName => (
+                        <FormItem key={docName}>
+                          <FormLabel>{docName}</FormLabel>
+                          <FormControl>
+                            <FileUpload docName={docName} onFileChange={handleFileChange} />
+                          </FormControl>
+                        </FormItem>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
                 <Button type="submit" className="w-full" disabled={isSubmitting}>
                   {isSubmitting ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Submitting...</> : "Submit Application"}

@@ -40,7 +40,7 @@ export const roles: Role[] = [
       experience: "Previous experience in a customer service or front desk role preferred.",
       skills: ["Excellent communication and interpersonal skills", "Proficiency in hotel management software", "Strong organizational and multitasking abilities"]
     },
-    specificDocuments: ["Hospitality certificate (if available)"],
+    specificDocuments: ["Hospitality certificate", "Front-office training proof"],
     employmentDetails: { contractType: "Full-time", workingHours: "40 hours/week", overtime: "Available", accommodation: "Provided", insurance: "Covered", travelSupport: "Provided" }
   },
   { 
@@ -52,7 +52,7 @@ export const roles: Role[] = [
       experience: "1+ years of experience as a Chef or Cook.",
       skills: ["Knowledge of cooking techniques", "Ability to work under pressure", "Creativity and passion for food"]
     },
-    specificDocuments: ["Culinary certificate", "Food safety certificate"],
+    specificDocuments: ["Culinary certificate", "Food safety / hygiene training"],
     employmentDetails: { contractType: "Full-time", workingHours: "40-48 hours/week", overtime: "Available", accommodation: "Provided", insurance: "Covered", travelSupport: "Provided" }
   },
   {
@@ -64,7 +64,7 @@ export const roles: Role[] = [
       experience: "Experience in a similar role is preferred.",
       skills: ["Strong customer service skills", "Ability to work in a fast-paced environment", "Teamwork and communication"]
     },
-    specificDocuments: ["Training certificate (optional)"],
+    specificDocuments: ["Hospitality training certificate"],
     employmentDetails: { contractType: "Full-time / Part-time", workingHours: "Variable", overtime: "Available", accommodation: "Allowance may be provided", insurance: "Covered for full-time", travelSupport: "Not typically included" }
   },
   {
@@ -76,7 +76,7 @@ export const roles: Role[] = [
       experience: "Proven bartending experience.",
       skills: ["Knowledge of drink mixing, garnishing, and serving techniques", "Positive attitude and excellent communication skills", "Ability to keep the bar organized, stocked, and clean"]
     },
-    specificDocuments: ["Bartending certificate (if any)"],
+    specificDocuments: ["Bartending certificate", "Mixology course certificate"],
     employmentDetails: { contractType: "Full-time / Part-time", workingHours: "Variable, including evenings and weekends", overtime: "Available", accommodation: "Not typically provided", insurance: "Varies by establishment", travelSupport: "Not included" }
   },
   // Construction
@@ -89,7 +89,7 @@ export const roles: Role[] = [
       experience: "No experience required, but previous construction work is an asset.",
       skills: ["Physically fit and able to perform strenuous tasks", "Good teamwork and communication skills", "Willingness to learn and follow instructions"]
     },
-    specificDocuments: ["Safety training certificate (optional)"],
+    specificDocuments: ["Safety training certificate", "Work experience letter"],
     employmentDetails: { contractType: "Project-based", workingHours: "48 hours/week", overtime: "Often available", accommodation: "Provided on-site", insurance: "Covered", travelSupport: "Arranged" }
   },
   { 
@@ -101,7 +101,7 @@ export const roles: Role[] = [
       experience: "Proven experience as an electrician.",
       skills: ["In-depth knowledge of electrical systems", "Ability to use electrical tools and equipment", "Strong problem-solving skills"]
     },
-    specificDocuments: ["Electrical license", "Trade certificate"],
+    specificDocuments: ["Electrical trade certificate", "License"],
     employmentDetails: { contractType: "Full-time", workingHours: "40-48 hours/week", overtime: "Available", accommodation: "Provided", insurance: "Covered", travelSupport: "Provided" }
   },
   {
@@ -113,7 +113,7 @@ export const roles: Role[] = [
       experience: "Proven experience as a plumber.",
       skills: ["Strong understanding of plumbing systems", "Ability to handle plumbing tools and equipment", "Problem-solving and troubleshooting skills"]
     },
-    specificDocuments: ["Plumbing trade certificate"],
+    specificDocuments: ["Plumbing trade certificate", "Safety induction"],
     employmentDetails: { contractType: "Full-time", workingHours: "40-48 hours/week", overtime: "Available", accommodation: "Provided", insurance: "Covered", travelSupport: "Provided" }
   },
   {
@@ -138,7 +138,7 @@ export const roles: Role[] = [
       experience: "Entry-level position, but experience is a plus.",
       skills: ["Physically fit and comfortable working at sea", "Teamwork and communication skills", "Basic knowledge of ship operations"]
     },
-    specificDocuments: ["Seafarer’s book", "Basic safety training certificate"],
+    specificDocuments: ["Seafarer’s book", "Basic safety & survival training"],
     employmentDetails: { contractType: "Contract-based (per voyage)", workingHours: "Variable shifts", overtime: "As required", accommodation: "On-board", insurance: "Covered", travelSupport: "To/from port" }
   },
   {
@@ -162,7 +162,7 @@ export const roles: Role[] = [
       experience: "Experience as a cook, maritime experience is a plus.",
       skills: ["Versatile cooking skills", "Ability to plan meals for extended voyages", "Knowledge of food safety at sea"]
     },
-    specificDocuments: ["Maritime food handling certificate"],
+    specificDocuments: ["Maritime food handling certificate", "Culinary certificate"],
     employmentDetails: { contractType: "Contract-based (per voyage)", workingHours: "Daily shifts", overtime: "As required", accommodation: "On-board", insurance: "Covered", travelSupport: "To/from port" }
   },
   // Healthcare
@@ -175,7 +175,7 @@ export const roles: Role[] = [
       experience: "Registered Nurse with clinical experience.",
       skills: ["Strong clinical skills", "Compassion and empathy", "Excellent communication", "Ability to work in a high-pressure environment"]
     },
-    specificDocuments: ["Nursing license", "Academic certificates"],
+    specificDocuments: ["Nursing license", "Academic certificates", "Specialty training"],
     employmentDetails: { contractType: "Full-time", workingHours: "40 hours/week (shift-based)", overtime: "Available", accommodation: "Allowance provided", insurance: "Comprehensive", travelSupport: "Relocation package" }
   },
   {
@@ -199,7 +199,7 @@ export const roles: Role[] = [
       experience: "Experience in emergency medical services.",
       skills: ["Ability to stay calm under pressure", "Strong decision-making skills", "Excellent medical knowledge"]
     },
-    specificDocuments: ["Paramedic license", "Emergency response certificate"],
+    specificDocuments: ["Paramedic license", "Emergency response training", "CPR certification"],
     employmentDetails: { contractType: "Full-time", workingHours: "Shift-based", overtime: "Common", accommodation: "Allowance may be provided", insurance: "Comprehensive", travelSupport: "Varies" }
   },
   // IT
@@ -212,7 +212,7 @@ export const roles: Role[] = [
       experience: "1-3 years of software development experience.",
       skills: ["Proficiency in languages like Java, Python, or JavaScript", "Knowledge of databases and version control (Git)", "Strong problem-solving abilities"]
     },
-    specificDocuments: ["Academic certificates", "Portfolio (optional but recommended)"],
+    specificDocuments: ["Academic certificates", "Portfolio (optional)", "Coding bootcamp certificate"],
     employmentDetails: { contractType: "Full-time", workingHours: "40 hours/week", overtime: "Available", accommodation: "Relocation assistance", insurance: "Covered", travelSupport: "Provided" }
   },
   {
@@ -224,7 +224,7 @@ export const roles: Role[] = [
       experience: "Experience in a help desk or IT support role.",
       skills: ["Strong knowledge of computer systems and networks", "Excellent problem-solving and communication skills", "Customer-oriented mindset"]
     },
-    specificDocuments: ["IT certification (CompTIA, Cisco, etc.)"],
+    specificDocuments: ["IT certifications (CompTIA, Cisco, etc.)"],
     employmentDetails: { contractType: "Full-time", workingHours: "40 hours/week", overtime: "Available", accommodation: "Relocation assistance", insurance: "Covered", travelSupport: "Provided" }
   },
   {
@@ -236,7 +236,7 @@ export const roles: Role[] = [
       experience: "Experience with professional AV equipment.",
       skills: ["Technical expertise in audio, video, and lighting", "Problem-solving skills", "Attention to detail"]
     },
-    specificDocuments: ["AV training certificate"],
+    specificDocuments: ["AV training certificate", "Equipment handling proof"],
     employmentDetails: { contractType: "Full-time or project-based", workingHours: "Variable", overtime: "Available", accommodation: "Varies", insurance: "Varies", travelSupport: "Varies" }
   },
   {
@@ -248,7 +248,7 @@ export const roles: Role[] = [
       experience: "Experience in network administration.",
       skills: ["Understanding of network protocols and security", "Hands-on experience with networking hardware", "Analytical and problem-solving skills"]
     },
-    specificDocuments: ["Networking certification (CCNA or equivalent)"],
+    specificDocuments: ["Networking certification (CCNA, CCNP, etc.)"],
     employmentDetails: { contractType: "Full-time", workingHours: "40 hours/week", overtime: "Available", accommodation: "Relocation assistance", insurance: "Covered", travelSupport: "Provided" }
   },
   // General Labor & Logistics
@@ -285,7 +285,7 @@ export const roles: Role[] = [
       experience: "Experience in a factory setting is a plus.",
       skills: ["Stamina and physical strength", "Attention to detail", "Ability to work in a team"]
     },
-    specificDocuments: ["Safety induction certificate (optional)"],
+    specificDocuments: ["Safety induction certificate"],
     employmentDetails: { contractType: "Full-time", workingHours: "40-48 hours/week", overtime: "Often available", accommodation: "Varies", insurance: "Covered", travelSupport: "Varies" }
   },
   {
@@ -322,7 +322,7 @@ export const roles: Role[] = [
       experience: "Proven experience as a truck driver.",
       skills: ["Excellent driving skills", "Knowledge of traffic laws and regulations", "Ability to work long hours"]
     },
-    specificDocuments: ["Valid driving license", "Driving experience letter"],
+    specificDocuments: ["Valid driving license (class D+)", "Driving experience letter"],
     employmentDetails: { contractType: "Full-time", workingHours: "Variable (regulated)", overtime: "As per regulations", accommodation: "In-truck sleeper", insurance: "Covered", travelSupport: "Not applicable" }
   },
   {
@@ -346,7 +346,7 @@ export const roles: Role[] = [
       experience: "Experience in logistics or a similar role.",
       skills: ["Strong organizational and planning skills", "Excellent communication and interpersonal skills", "Problem-solving abilities"]
     },
-    specificDocuments: ["Logistics or supply-chain certificate"],
+    specificDocuments: ["Logistics/supply chain certificate", "Operations training"],
     employmentDetails: { contractType: "Full-time", workingHours: "40 hours/week", overtime: "Available", accommodation: "Not usually provided", insurance: "Covered", travelSupport: "Not included" }
   },
   // Education
@@ -359,7 +359,7 @@ export const roles: Role[] = [
       experience: "Experience teaching English as a second language.",
       skills: ["Excellent command of English", "Strong teaching and communication skills", "Patience and cultural sensitivity"]
     },
-    specificDocuments: ["Teaching certificate", "Language proficiency proof"],
+    specificDocuments: ["Teaching certificate", "TESOL/TEFL certificate", "Language proficiency proof"],
     employmentDetails: { contractType: "Full-time", workingHours: "20-25 teaching hours/week", overtime: "Not typical", accommodation: "Often provided or subsidized", insurance: "Covered", travelSupport: "Airfare reimbursement common" }
   },
   {
@@ -371,7 +371,7 @@ export const roles: Role[] = [
       experience: "Experience working with children or in an educational setting.",
       skills: ["Patience and a love for working with students", "Good communication and interpersonal skills", "Ability to follow instructions"]
     },
-    specificDocuments: ["Education certificate"],
+    specificDocuments: ["Education certificate", "Classroom management training"],
     employmentDetails: { contractType: "Full-time", workingHours: "40 hours/week", overtime: "Rare", accommodation: "Not usually provided", insurance: "Varies", travelSupport: "Not included" }
   },
   {
@@ -383,7 +383,7 @@ export const roles: Role[] = [
       experience: "Experience in an administrative or leadership role in education.",
       skills: ["Strong leadership and organizational skills", "Excellent communication and interpersonal skills", "Knowledge of educational policies and procedures"]
     },
-    specificDocuments: ["Administration or education management certificate"],
+    specificDocuments: ["Administration certificate", "Leadership or management training"],
     employmentDetails: { contractType: "Full-time", workingHours: "40 hours/week", overtime: "As needed", accommodation: "Varies by institution", insurance: "Covered", travelSupport: "Varies" }
   }
 ];
