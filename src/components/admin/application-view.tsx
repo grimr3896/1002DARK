@@ -125,10 +125,11 @@ export function ApplicationView({ applicationId }: { applicationId: string }) {
         <Card>
           <CardHeader>
             <CardTitle className="font-headline text-2xl">Uploaded Documents</CardTitle>
+            <CardDescription>All documents submitted by the applicant are available for download.</CardDescription>
           </CardHeader>
           <CardContent className="grid sm:grid-cols-2 gap-4">
-            {application.documents?.map(doc => (
-              <div key={doc.name} className="flex items-center justify-between p-3 border rounded-md bg-secondary/50">
+            {application.documents?.map((doc, index) => (
+              <div key={doc.path || index} className="flex items-center justify-between p-3 border rounded-md bg-secondary/50">
                 <div className="flex items-center gap-3 overflow-hidden">
                   <FileIcon className="w-5 h-5 text-muted-foreground flex-shrink-0" />
                   <span className="font-medium truncate" title={doc.fileName}>{doc.name}</span>
