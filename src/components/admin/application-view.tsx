@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, use } from 'react';
 import { notFound } from 'next/navigation';
 import type { Application } from '@/lib/types';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
-import { Download, File as FileIcon, User, Briefcase, Mail, Phone, Globe, Calendar, GraduationCap, Clock } from 'lucide-react';
+import { Download, File as FileIcon, User, Briefcase, Mail, Phone, Globe, Calendar, GraduationCap, Clock, Loader2 } from 'lucide-react';
 import { format } from 'date-fns';
 import { useDocument } from 'react-firebase-hooks/firestore';
 import { doc, updateDoc } from 'firebase/firestore';
@@ -19,6 +19,8 @@ import { db } from '@/firebase/client';
 import { Skeleton } from '../ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
 import { mockApplications } from '@/lib/mock-data';
+import JSZip from 'jszip';
+import { saveAs } from 'file-saver';
 
 type Status = "Pending" | "Approved" | "Rejected";
 
@@ -26,6 +28,7 @@ export function ApplicationView({ applicationId }: { applicationId: string }) {
   const [status, setStatus] = useState<Status>('Pending');
   const [notes, setNotes] = useState('');
   const [isUpdating, setIsUpdating] = useState(false);
+  const [isZipping, setIsZipping] = useState(false);
   const { toast } = useToast();
 
   const isMock = applicationId.startsWith('mock-');
@@ -93,12 +96,58 @@ export function ApplicationView({ applicationId }: { applicationId: string }) {
     }
   };
   
-  const handleZipDownload = () => {
-    toast({
-        title: "Feature Not Implemented",
-        description: "Bulk ZIP download requires a serverless function, which is not yet implemented.",
-    });
+  const handleZipDownload = async () => {
+    if (!application?.documents || application.documents.length === 0) {
+      toast({
+        title: "No Documents",
+        description: "There are no documents to download for this applicant.",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    setIsZipping(true);
+    toast({ title: "Preparing ZIP...", description: "Please wait while we collect and compress the files." });
+
+    try {
+      const zip = new JSZip();
+      const folderName = `${application.fullName.replace(/\s/g, '_')}_${application.roleName.replace(/\s/g, '_')}`;
+      const folder = zip.folder(folderName);
+      
+      if(!folder){
+        throw new Error("Could not create zip folder");
+      }
+
+      const filePromises = application.documents.map(async (doc) => {
+        // In a real app, you might need to handle CORS for fetching files from storage.
+        // For Firebase Storage, ensure your CORS settings allow requests from your app's domain.
+        const response = await fetch(doc.url);
+        if (!response.ok) {
+          throw new Error(`Failed to fetch ${doc.fileName || doc.name}`);
+        }
+        const blob = await response.blob();
+        folder.file(doc.fileName || doc.name, blob);
+      });
+
+      await Promise.all(filePromises);
+
+      zip.generateAsync({ type: "blob" }).then((content) => {
+        saveAs(content, `${folderName}.zip`);
+        toast({ title: "Download Started", description: "Your ZIP file is being downloaded." });
+      });
+
+    } catch (e) {
+      console.error(e);
+      toast({
+        title: "ZIP Creation Failed",
+        description: (e as Error).message || "An error occurred while creating the ZIP file.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsZipping(false);
+    }
   };
+
 
   const statusVariant = application.status === 'Approved' ? 'default' : application.status === 'Rejected' ? 'destructive' : 'secondary';
   
@@ -139,13 +188,16 @@ export function ApplicationView({ applicationId }: { applicationId: string }) {
               <div key={doc.path || index} className="flex items-center justify-between p-3 border rounded-md bg-secondary/50">
                 <div className="flex items-center gap-3 overflow-hidden">
                   <FileIcon className="w-5 h-5 text-muted-foreground flex-shrink-0" />
-                  <span className="font-medium truncate" title={doc.name}>{doc.name}</span>
+                  <span className="font-medium truncate" title={doc.fileName || doc.name}>{doc.fileName || doc.name}</span>
                 </div>
                 <Button variant="ghost" size="icon" asChild>
                   <a href={doc.url} download target="_blank" rel="noopener noreferrer"><Download className="w-5 h-5" /></a>
                 </Button>
               </div>
             ))}
+             {(!application.documents || application.documents.length === 0) && (
+              <p className="text-muted-foreground col-span-2 text-center py-4">No documents were uploaded for this application.</p>
+            )}
           </CardContent>
         </Card>
       </div>
@@ -181,9 +233,11 @@ export function ApplicationView({ applicationId }: { applicationId: string }) {
             </div>
             <Separator />
             <Button className="w-full" onClick={handleStatusUpdate} disabled={isUpdating}>
-              {isUpdating ? 'Saving...' : 'Save Changes'}
+              {isUpdating ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Saving...</> : 'Save Changes'}
             </Button>
-            <Button variant="outline" className="w-full" onClick={handleZipDownload}>Download All as ZIP</Button>
+            <Button variant="outline" className="w-full" onClick={handleZipDownload} disabled={isZipping}>
+              {isZipping ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Zipping...</> : "Download All as ZIP"}
+            </Button>
           </CardContent>
         </Card>
       </div>
