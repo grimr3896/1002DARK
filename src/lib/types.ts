@@ -1,5 +1,5 @@
+
 import type { LucideIcon } from "lucide-react";
-import type { Timestamp } from 'firebase/firestore';
 
 export interface Department {
   id: string;
@@ -47,7 +47,7 @@ export interface Application {
   educationLevel: string;
   yearsOfExperience: number;
   documents: DocumentFile[];
-  submittedAt: Timestamp;
+  submittedAt: Date;
   status: 'Pending' | 'Approved' | 'Rejected';
   adminNotes?: string;
 }

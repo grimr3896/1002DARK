@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
@@ -29,6 +30,7 @@ import { useCollection } from 'react-firebase-hooks/firestore';
 import { collection, query, orderBy } from 'firebase/firestore';
 import { db } from '@/firebase/client';
 import { Skeleton } from '../ui/skeleton';
+import { mockApplications } from '@/lib/mock-data';
 
 type Status = "Pending" | "Approved" | "Rejected";
 
@@ -49,12 +51,15 @@ export function ApplicationsTable() {
   );
 
   const allApplications: Application[] = useMemo(() => {
-    if (!applicationsSnapshot) return [];
-    return applicationsSnapshot.docs.map(doc => ({
-      id: doc.id,
-      ...doc.data(),
-      submittedAt: doc.data().submittedAt?.toDate() // Convert Firestore Timestamp to Date
-    } as Application));
+    if (applicationsSnapshot && applicationsSnapshot.docs.length > 0) {
+      return applicationsSnapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data(),
+        submittedAt: doc.data().submittedAt?.toDate() // Convert Firestore Timestamp to Date
+      } as Application));
+    }
+    // Use mock data if firestore is empty or loading
+    return mockApplications.map(app => ({...app, submittedAt: new Date(app.submittedAt)}));
   }, [applicationsSnapshot]);
 
   useEffect(() => {
@@ -79,11 +84,13 @@ export function ApplicationsTable() {
       const searchMatch = app.fullName.toLowerCase().includes(searchTerm.toLowerCase()) ||
                           app.roleName.toLowerCase().includes(searchTerm.toLowerCase());
       const statusMatch = activeStatuses.includes(app.status);
-      const departmentMatch = activeDepartments.includes(app.departmentId);
+      // Ensure departmentId exists on the app object before trying to match
+      const departmentMatch = app.departmentId ? activeDepartments.includes(app.departmentId) : true;
 
       return searchMatch && statusMatch && departmentMatch;
     });
   }, [allApplications, searchTerm, statusFilter, departmentFilter]);
+
 
   const handleStatusChange = (status: Status, checked: boolean) => {
     setStatusFilter(prev => ({ ...prev, [status]: checked }));
@@ -162,9 +169,7 @@ export function ApplicationsTable() {
                 <TableRow>
                     <TableCell colSpan={6}>
                         <div className="space-y-2">
-                            <Skeleton className="h-12 w-full" />
-                            <Skeleton className="h-12 w-full" />
-                            <Skeleton className="h-12 w-full" />
+                            {[...Array(3)].map((_, i) => <Skeleton key={i} className="h-12 w-full" />)}
                         </div>
                     </TableCell>
                 </TableRow>

@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -17,6 +18,7 @@ import { doc, updateDoc } from 'firebase/firestore';
 import { db } from '@/firebase/client';
 import { Skeleton } from '../ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
+import { mockApplications } from '@/lib/mock-data';
 
 type Status = "Pending" | "Approved" | "Rejected";
 
@@ -26,13 +28,19 @@ export function ApplicationView({ applicationId }: { applicationId: string }) {
   const [isUpdating, setIsUpdating] = useState(false);
   const { toast } = useToast();
 
-  const [snapshot, loading, error] = useDocument(doc(db, `applications/${applicationId}`));
+  const isMock = applicationId.startsWith('mock-');
 
-  const application: Application | null = snapshot ? {
-    id: snapshot.id,
-    ...snapshot.data(),
-    submittedAt: snapshot.data()?.submittedAt?.toDate(),
-  } as Application : null;
+  const [snapshot, loading, error] = useDocument(
+    isMock ? undefined : doc(db, `applications/${applicationId}`)
+  );
+
+  const application: Application | null = isMock 
+    ? mockApplications.find(app => app.id === applicationId) as Application || null
+    : snapshot ? {
+        id: snapshot.id,
+        ...snapshot.data(),
+        submittedAt: snapshot.data()?.submittedAt?.toDate(),
+      } as Application : null;
 
   useEffect(() => {
     if (application) {
@@ -41,7 +49,7 @@ export function ApplicationView({ applicationId }: { applicationId: string }) {
     }
   }, [application]);
 
-  if (loading) {
+  if (loading && !isMock) {
     return (
       <div className="grid md:grid-cols-3 gap-8">
         <div className="md:col-span-2 space-y-8">
@@ -65,6 +73,10 @@ export function ApplicationView({ applicationId }: { applicationId: string }) {
   }
   
   const handleStatusUpdate = async () => {
+    if (isMock) {
+        toast({ title: "Demo Mode", description: "This is a mock application. Status cannot be updated." });
+        return;
+    }
     setIsUpdating(true);
     try {
       const appRef = doc(db, 'applications', applicationId);
@@ -93,7 +105,7 @@ export function ApplicationView({ applicationId }: { applicationId: string }) {
               <Badge variant={statusVariant}>{application.status}</Badge>
             </CardTitle>
             <CardDescription>
-                Applied for {application.roleName} in {application.departmentName} on {application.submittedAt ? format(application.submittedAt, 'PPP') : 'N/A'}
+                Applied for {application.roleName} in {application.departmentName} on {application.submittedAt ? format(new Date(application.submittedAt), 'PPP') : 'N/A'}
             </CardDescription>
           </CardHeader>
           <CardContent className="grid sm:grid-cols-2 gap-6">

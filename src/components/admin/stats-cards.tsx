@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useMemo } from 'react';
@@ -7,19 +8,21 @@ import { useCollection } from 'react-firebase-hooks/firestore';
 import { collection } from 'firebase/firestore';
 import { db } from '@/firebase/client';
 import { Skeleton } from '../ui/skeleton';
+import { mockApplications } from '@/lib/mock-data';
 
 export function StatsCards() {
   const [snapshot, loading, error] = useCollection(collection(db, 'applications'));
 
   const stats = useMemo(() => {
-    if (!snapshot) {
-      return { total: 0, pending: 0, approved: 0, rejected: 0 };
-    }
-    const applications = snapshot.docs.map(doc => doc.data());
+    const applications = (snapshot?.docs.length ?? 0) > 0 
+      ? snapshot!.docs.map(doc => doc.data())
+      : mockApplications;
+
     const total = applications.length;
     const pending = applications.filter(a => a.status === 'Pending').length;
     const approved = applications.filter(a => a.status === 'Approved').length;
     const rejected = applications.filter(a => a.status === 'Rejected').length;
+    
     return { total, pending, approved, rejected };
   }, [snapshot]);
 
