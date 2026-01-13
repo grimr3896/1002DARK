@@ -5,17 +5,17 @@ import { notFound } from "next/navigation";
 import { ApplicationView } from "@/components/admin/application-view";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft } from "lucide-react";
-import { Suspense } from "react";
+import { Suspense, use } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 
 type ApplicationPageProps = {
-  params: {
+  params: Promise<{
     applicationId: string;
-  };
+  }>;
 };
 
 export default function ApplicationPage({ params }: ApplicationPageProps) {
-  const { applicationId } = params;
+  const { applicationId } = use(params);
 
   if (!applicationId) {
     notFound();
