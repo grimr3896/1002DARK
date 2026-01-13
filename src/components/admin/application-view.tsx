@@ -92,6 +92,13 @@ export function ApplicationView({ applicationId }: { applicationId: string }) {
       setIsUpdating(false);
     }
   };
+  
+  const handleZipDownload = () => {
+    toast({
+        title: "Feature Not Implemented",
+        description: "Bulk ZIP download requires a serverless function, which is not yet implemented.",
+    });
+  };
 
   const statusVariant = application.status === 'Approved' ? 'default' : application.status === 'Rejected' ? 'destructive' : 'secondary';
   
@@ -132,7 +139,7 @@ export function ApplicationView({ applicationId }: { applicationId: string }) {
               <div key={doc.path || index} className="flex items-center justify-between p-3 border rounded-md bg-secondary/50">
                 <div className="flex items-center gap-3 overflow-hidden">
                   <FileIcon className="w-5 h-5 text-muted-foreground flex-shrink-0" />
-                  <span className="font-medium truncate" title={doc.fileName}>{doc.name}</span>
+                  <span className="font-medium truncate" title={doc.name}>{doc.name}</span>
                 </div>
                 <Button variant="ghost" size="icon" asChild>
                   <a href={doc.url} download target="_blank" rel="noopener noreferrer"><Download className="w-5 h-5" /></a>
@@ -176,7 +183,7 @@ export function ApplicationView({ applicationId }: { applicationId: string }) {
             <Button className="w-full" onClick={handleStatusUpdate} disabled={isUpdating}>
               {isUpdating ? 'Saving...' : 'Save Changes'}
             </Button>
-            <Button variant="outline" className="w-full" disabled>Download All as ZIP</Button>
+            <Button variant="outline" className="w-full" onClick={handleZipDownload}>Download All as ZIP</Button>
           </CardContent>
         </Card>
       </div>
