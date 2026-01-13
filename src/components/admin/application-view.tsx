@@ -132,7 +132,7 @@ export function ApplicationView({ applicationId }: { applicationId: string }) {
         <Card>
           <CardHeader>
             <CardTitle className="font-headline text-2xl">Uploaded Documents</CardTitle>
-            <CardDescription>All documents submitted by the applicant are available for download.</CardDescription>
+            <CardDescription>All documents submitted by the applicant are available for download in their original format.</CardDescription>
           </CardHeader>
           <CardContent className="grid sm:grid-cols-2 gap-4">
             {application.documents?.map((doc, index) => (
