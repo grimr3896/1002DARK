@@ -18,7 +18,6 @@ export function Header() {
             <Link href="/#departments" className="transition-colors hover:text-foreground/80 text-foreground/60">Jobs</Link>
             <Link href="/recruitment-process" className="transition-colors hover:text-foreground/80 text-foreground/60">Recruitment Process</Link>
             <Link href="/contact" className="transition-colors hover:text-foreground/80 text-foreground/60">Contact</Link>
-             <Link href="/admin/dashboard" className="transition-colors hover:text-foreground/80 text-foreground/60">Admin</Link>
           </nav>
           <ThemeToggle />
         </div>
